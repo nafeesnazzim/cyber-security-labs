@@ -13,7 +13,7 @@ Build the vocabulary and mental models that every later week relies on: the CIA 
 1. Studied five breaches and recorded which security property each compromised, the cause and the mitigation.
 2. Worked through the CIA triad, data states, access control models, the AAA steps and the asset/threat/vulnerability/risk chain.
 3. Learned the vulnerability vocabulary (CVE, CWE, CVSS, EPSS, KEV, NVD) and the control frameworks and principles behind defence in depth.
-4. Completed seven short labs (A to G) and a 25-question recap.
+4. Worked through seven short exercises (A to G) and a 25-question review.
 
 ### Breach table
 
@@ -169,7 +169,7 @@ I drew a data-flow diagram with a user, a server and a database bucket. Flows: l
 - Every breach in the table maps to a property in the triad and to a missing basic control: patching, segmentation, least privilege, MFA or monitoring.
 - Scoring a flaw by CVSS alone misleads. CVSS is one metric out of many; if EPSS or KEV show active exploitation, CVSS may matter less. In my triage CVE-2021-44228 ranked first (CVSS 10), and all three CVEs were in KEV.
 - Risk maths gives a way to compare controls by cost against the annual loss they remove (control A was worth buying; B cost more than the risk it removed).
-- Recap answers (question text not recorded):
+- Review answers (questions not recorded):
   1. Primarily impacts the availability of a system. Double extortion is when confidentiality is impacted too: sometimes the sensitive information provided is leaked.
   2. No: the risk is low as long as no one can gain physical access to it.
   3. Threat: a factor that can cause damage or harm to a system. Vulnerability: the factor the threat exploits to get in.
@@ -195,10 +195,10 @@ I drew a data-flow diagram with a user, a server and a database bucket. Flows: l
   23-25. Dwell time: how long an attacker is inside before being found. N-day: a fix has been made; zero-day: no fix exists. Blast radius: how much damage can be done.
 
 ## How I found it
-This was a study week, so the evidence is my written lab answers above, not tool output.
+The evidence is my written answers above, not tool output.
 
 ## Fix/remediation
 Controls recorded against each breach and STRIDE threat are in the tables above: patching, segmentation, least privilege, MFA, alerting, backups, DDoS protection and logging.
 
 ## Tools used
-None; paper and reasoning only.
+None.
