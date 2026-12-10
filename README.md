@@ -2,7 +2,7 @@
 
 Hands-on practice and learning notes I build and maintain alongside my BSc (Hons) Cyber Security at the University of Staffordshire (APIIT, Colombo).
 
-I'm working through a self-designed **38-week roadmap** aimed squarely at **cloud security and threat hunting**: foundations and Linux, scripting (including AWS audit scripts in boto3), AWS core and secure configuration, a light look at the attacker's view, then detection and threat hunting on AWS — CloudTrail, GuardDuty, Athena and MITRE ATT&CK. Every week gets documented here as it happens:
+I'm working through a self-designed **38-week roadmap** aimed squarely at **cloud security and threat hunting**: foundations and Linux, scripting (including AWS audit scripts in boto3), AWS core and secure configuration, a light look at the attacker's view, then detection and threat hunting on AWS — CloudTrail, GuardDuty, Athena and MITRE ATT&CK. As I finish each part, I document it here:
 
 - 📘 **Learning notes:** the concepts I studied, explained in my own words
 - 🧪 **Labs:** what I did, what I found and how, with screenshots; on attack-relevant and detection labs, also a MITRE ATT&CK mapping and a defender's detection view
@@ -41,17 +41,19 @@ Full history: [CHANGELOG.md](CHANGELOG.md)
 phase-06-detection-hunting/
   README.md                          ← phase overview, cert alignment, week-by-week status
   week-26-cloudtrail-deep-dive/
-    YYYY-MM-DD-learn-<topic>.md      ← learning notes
-    YYYY-MM-DD-lab-<topic>.md        ← hands-on lab
+    learn-<topic>.md                 ← learning notes
+    lab-<topic>.md                   ← hands-on lab
 ```
 A week is marked ✅ once it has both learning notes and a hands-on lab. Checkpoint weeks (🔄) consolidate each phase.
 
 ## Extra practice (outside the roadmap)
 Boot2root VMs and other practice done for its own sake, not tied to a roadmap phase/week:
-- [EH Practical Exam Prep](extra-practice/eh-exam-prep/): VulnHub's DC series, for my Ethical Hacking module's practical exam
+- [EH Practical Exam Prep](extra-practice/eh-exam-prep/): VulnHub's DC series and packet-capture analysis labs, for my Ethical Hacking module's practical exam
 
 ## Tools practised in the lab
-Wireshark (packet analysis) · Nmap and OpenVAS (vulnerability scanning) · Metasploit · Linux (Debian, Kali) and Windows administration · Python and Bash
+Wireshark (packet analysis) · Nmap (scanning and enumeration) · Metasploit · Linux (Debian, Kali) · Python and Bash
+
+Also set up in the home lab, with write-ups still to come: OpenVAS and a Windows VM.
 
 ## Ethics
 Everything here is done only against machines I own inside an isolated host-only network, or on platforms built for practice. Do not scan or test systems you do not have permission to test.
