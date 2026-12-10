@@ -8,7 +8,7 @@ category: Authentication
 attack: [T1110.001]
 tools: [head, web browser]
 tags: [brute-force, dictionary-attack, authentication, wordlists, user-enumeration]
-status: Part 1 of 2 (Hydra automation to follow)
+status: Complete (preparation stage; automated attack not yet done)
 ---
 
 # Dictionary Attack Prep: Login Responses and Wordlists
@@ -20,12 +20,12 @@ status: Part 1 of 2 (Hydra automation to follow)
 - I inspected `500-worst-passwords.txt`, the kind of wordlist attackers feed into tools like Hydra for dictionary attacks.
 - **ATT&CK:** T1110.001 (Brute Force: Password Guessing).
 - **Defender takeaway:** a burst of failed logins from one source against one endpoint is the signal to watch for. There's a draft detection rule below.
-- **Next:** part 2 automates the attack with Hydra against the same login page.
+- **Possible follow-up:** automate the same attack with Hydra against this login page.
 
 ---
 
 ## Objective
-Understand how a web login responds to failed authentication, and how a pre-compiled password list makes brute-forcing practical. This is the reconnaissance-and-preparation stage before automating the attack with Hydra.
+Understand how a web login responds to failed authentication, and how a pre-compiled password list makes brute-forcing practical. This covers the reconnaissance-and-preparation stage that comes before automating the attack with a tool such as Hydra.
 
 ## What I did
 1. **Manual login attempts:** submitted several incorrect username/password combinations to the lab's authentication page and recorded each response.
@@ -113,7 +113,7 @@ level: high
 - Seeing a real wordlist made it obvious why weak passwords fall first: attackers don't need to be clever, just ordered.
 
 ## Next steps
-- **Part 2:** run Hydra against the same lab login with this wordlist, then study what the attack looks like from the server's logs and test the draft detection rule above.
+- **Possible follow-up:** run Hydra against the same lab login with this wordlist, then study what the attack looks like from the server's logs and test the draft detection rule above.
 
 ## Tools used
 - LabEx guided lab environment
