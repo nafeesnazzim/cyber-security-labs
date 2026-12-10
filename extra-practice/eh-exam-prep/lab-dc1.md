@@ -67,6 +67,7 @@ Compromise DC-1 (VulnHub), a deliberately vulnerable VM, from host discovery thr
 14. Hunting for SUID binaries
     ![find SUID binaries](images/dc1/14.png)
 15. Confirming the find SUID escalation
+    No screenshot for this step. I created an empty file with `touch suid-bait`, then ran `find suid-bait -exec "whoami" \;`, which returned `root`, confirming the escalation path worked.
 16. Root shell via find
     ![root shell whoami](images/dc1/16.png)
 17. Reading the final flag
