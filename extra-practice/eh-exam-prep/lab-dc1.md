@@ -102,9 +102,8 @@ detection:
         Image|endswith:
             - '/sh'
             - '/bash'
-    filter:
         User: 'root'
-    condition: selection and not filter
+    condition: selection
 falsepositives:
     - Legitimate administrative use of find -exec as root
 level: high
