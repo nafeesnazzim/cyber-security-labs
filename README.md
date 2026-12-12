@@ -12,11 +12,11 @@ I'm working through a self-designed **38-week roadmap** aimed squarely at **clou
 <!-- PROGRESS:START -->
 ![Roadmap progress](https://img.shields.io/badge/roadmap-0%2F38%20weeks%20%280%25%29-2ea44f) ![In progress](https://img.shields.io/badge/in%20progress-4%20weeks-dbab09)
 
-**4 entries** across the roadmap. ✅ complete (notes + hands-on) · 🟡 started · ⬜ not started
+**8 entries** across the roadmap. ✅ complete (notes + hands-on) · 🟡 started · ⬜ not started
 
 | Phase | Weeks | Progress | Entries |
 |---|---|---|---|
-| [1. Foundations & the Defender's Baseline](phase-01-foundations/) | 1–6 | 🟡⬜⬜🟡⬜⬜ 0/6 | 2 |
+| [1. Foundations & the Defender's Baseline](phase-01-foundations/) | 1–6 | 🟡⬜⬜🟡⬜⬜ 0/6 | 6 |
 | [2. Scripting for Cloud Security](phase-02-scripting/) | 7–11 | 🟡⬜⬜⬜⬜ 0/5 | 1 |
 | [3. AWS Core & Secure Configuration](phase-03-aws-core/) | 12–17 | ⬜⬜⬜⬜⬜⬜ 0/6 | 0 |
 | [4. The Attacker's View (light)](phase-04-attackers-view/) | 18–20 | ⬜⬜🟡 0/3 | 1 |
@@ -32,6 +32,10 @@ I'm working through a self-designed **38-week roadmap** aimed squarely at **clou
 | [Python TCP Port Scanner](phase-02-scripting/week-07-python-refreshed-security-flavoured/lab-python-port-scanner.md) | Lab | Week 7 | — |
 | [Homelab Build: Isolated VirtualBox Lab](phase-01-foundations/week-04-linux-command-line-part-1/lab-homelab-build.md) | Lab | Week 4 | — |
 | [Security principles, risk and the assume-breach mindset](phase-01-foundations/week-01-security-foundations-and-crypto/learn-security-principles-risk-assume-breach.md) | Notes | Week 1 | — |
+| [Symmetric encryption, randomness and AWS KMS](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-symmetric-kms.md) | Notes | Week 1 | [T1485](https://attack.mitre.org/techniques/T1485/), [T1486](https://attack.mitre.org/techniques/T1486/), [T1078.004](https://attack.mitre.org/techniques/T1078/004/), [T1562.008](https://attack.mitre.org/techniques/T1562/008/) |
+| [Passwords: storage, cracking and breach checks](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-passwords.md) | Notes | Week 1 | [T1110](https://attack.mitre.org/techniques/T1110/), [T1110.001](https://attack.mitre.org/techniques/T1110/001/), [T1110.003](https://attack.mitre.org/techniques/T1110/003/), [T1110.004](https://attack.mitre.org/techniques/T1110/004/), [T1003.001](https://attack.mitre.org/techniques/T1003/001/), [T1003.003](https://attack.mitre.org/techniques/T1003/003/), [T1003.008](https://attack.mitre.org/techniques/T1003/008/), [T1550.002](https://attack.mitre.org/techniques/T1550/002/) |
+| [Crypto foundations: decoding payloads, hashing and HMAC in CyberChef](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-foundations-hashing.md) | Notes | Week 1 | [T1027](https://attack.mitre.org/techniques/T1027/), [T1059.001](https://attack.mitre.org/techniques/T1059/001/), [T1140](https://attack.mitre.org/techniques/T1140/), [T1105](https://attack.mitre.org/techniques/T1105/), [T1562.008](https://attack.mitre.org/techniques/T1562/008/) |
+| [Colonial Pipeline case study: identity, dwell time and recovery order](phase-01-foundations/week-01-security-foundations-and-crypto/learn-colonial-pipeline-case-study.md) | Notes | Week 1 | [T1078](https://attack.mitre.org/techniques/T1078/), [T1133](https://attack.mitre.org/techniques/T1133/), [T1567](https://attack.mitre.org/techniques/T1567/) |
 
 Full history: [CHANGELOG.md](CHANGELOG.md)
 <!-- PROGRESS:END -->

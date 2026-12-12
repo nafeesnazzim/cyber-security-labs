@@ -18,6 +18,10 @@ Every entry added to this portfolio: roadmap entries furthest along first, then 
 
 ## Phase 1, Week 1: Security foundations & crypto, consolidated
 
+- 📘 Notes · [Colonial Pipeline case study: identity, dwell time and recovery order](phase-01-foundations/week-01-security-foundations-and-crypto/learn-colonial-pipeline-case-study.md)
+- 📘 Notes · [Crypto foundations: decoding payloads, hashing and HMAC in CyberChef](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-foundations-hashing.md)
+- 📘 Notes · [Passwords: storage, cracking and breach checks](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-passwords.md)
+- 📘 Notes · [Symmetric encryption, randomness and AWS KMS](phase-01-foundations/week-01-security-foundations-and-crypto/learn-crypto-symmetric-kms.md)
 - 📘 Notes · [Security principles, risk and the assume-breach mindset](phase-01-foundations/week-01-security-foundations-and-crypto/learn-security-principles-risk-assume-breach.md)
 
 ## Extra practice (outside the roadmap)
