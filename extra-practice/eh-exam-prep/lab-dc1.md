@@ -47,40 +47,71 @@ Compromise DC-1 (VulnHub), a deliberately vulnerable VM, from host discovery thr
 
 ## How I found it
 
-1. Confirming attacker IP
-   ![Attacker IP via ifconfig](images/dc1/1.png)
-2. Host discovery
-   ![nmap host sweep](images/dc1/2.png)
-3. Full port/service scan
-   ![nmap service scan](images/dc1/3.png)
-4. Drupal front page
-   ![Drupal site homepage](images/dc1/4.png)
-5. Nikto scan
-   ![Nikto scan output](images/dc1/5.png)
-6. Drupal version via page source
-   ![Drupal generator meta tag](images/dc1/6.png)
-7. Drupal version via CMSeeK
-   ![CMSeeK confirming Drupal 7](images/dc1/7.png)
-8. Searching for the Drupalgeddon2 module
-   ![msfconsole search drupalgeddon](images/dc1/8.png)
-9. Launching msfconsole
-   ![msfconsole startup](images/dc1/9.png)
-10. Reviewing exploit options
+1. Attacker IP addresses from `ifconfig -a`
+
+   ![Attacker IP addresses from ifconfig -a](images/dc1/1.png)
+
+2. `nmap -sn` sweep of the host-only network
+
+   ![nmap -sn sweep of the host-only network](images/dc1/2.png)
+
+3. Full port and version scan of 192.168.56.113
+
+   ![Full port and version scan of 192.168.56.113](images/dc1/3.png)
+
+4. Drupal front page with a login form
+
+   ![Drupal front page with a login form](images/dc1/4.png)
+
+5. Nikto output listing Drupal paths from `robots.txt`
+
+   ![Nikto output listing Drupal paths from robots.txt](images/dc1/5.png)
+
+6. Generator meta tag showing Drupal 7 in the page source
+
+   ![Generator meta tag showing Drupal 7 in the page source](images/dc1/6.png)
+
+7. CMSeeK identifying Drupal 7
+
+   ![CMSeeK identifying Drupal 7](images/dc1/7.png)
+
+8. Metasploit console after starting `msfconsole`
+
+   ![Metasploit console after starting msfconsole](images/dc1/9.png)
+
+9. `search drupalgeddon` results in Metasploit
+
+   ![search drupalgeddon results in Metasploit](images/dc1/8.png)
+
+10. Drupalgeddon2 module options
+
     ![Drupalgeddon2 module options](images/dc1/10.png)
-11. Setting the target
-    ![set rhosts](images/dc1/11.png)
-12. Running the exploit — Meterpreter session opened
-    ![Meterpreter session opened](images/dc1/12.png)
-13. Spawning a PTY shell
-    ![python pty.spawn](images/dc1/13.png)
-14. Hunting for SUID binaries
-    ![find SUID binaries](images/dc1/14.png)
-15. Confirming the find SUID escalation
-    No screenshot for this step. I created an empty file with `touch suid-bait`, then ran `find suid-bait -exec "whoami" \;`, which returned `root`, confirming the escalation path worked.
-16. Root shell via find
-    ![root shell whoami](images/dc1/16.png)
-17. Reading the final flag
-    ![thefinalflag.txt](images/dc1/17.png)
+
+11. `set rhosts` to the target
+
+    ![set rhosts to the target](images/dc1/11.png)
+
+12. Exploit run and Meterpreter session opened
+
+    ![Exploit run and Meterpreter session opened](images/dc1/12.png)
+
+13. The Python command failing at the Meterpreter prompt
+
+    ![The Python command failing at the Meterpreter prompt](images/dc1/13.png)
+
+14. SUID binaries on DC-1, including `/usr/bin/find`
+
+    ![SUID binaries on DC-1, including /usr/bin/find](images/dc1/14.png)
+
+15. No screenshot for this step: `find suid-bait -exec "whoami" \;` returned `root`
+
+16. Root shell through `find`, confirmed with `whoami`
+
+    ![Root shell through find, confirmed with whoami](images/dc1/16.png)
+
+17. Contents of `thefinalflag.txt`
+
+    ![Contents of thefinalflag.txt](images/dc1/17.png)
 
 ## Mistakes and corrections
 

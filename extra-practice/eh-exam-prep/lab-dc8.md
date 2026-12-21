@@ -92,43 +92,127 @@ Fully compromise DC-8 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ## How I found it
 
-**Recon and SQL injection**
+### Recon and SQL injection
 
-![ARP scan of the host-only network](images/dc8/01.png)
-![/etc/hosts entry for dc8](images/dc8/02.png)
-![nmap -A against dc8 — SSH and Apache/Drupal 7](images/dc8/03.png)
-![DC-8 homepage — "very important message" banner](images/dc8/04.png)
-![?nid=1 rendering cleanly as a baseline](images/dc8/05.png)
-![?nid=' returning a raw MySQL syntax error — SQLi confirmed](images/dc8/06.png)
-![sqlmap confirming the injection and enumerating databases](images/dc8/07.png)
-![sqlmap --dbs output — d7db and information_schema](images/dc8/08.png)
-![sqlmap enumerating the d7db schema's tables](images/dc8/09.png)
-![sqlmap dumping the users table — admin and john, Drupal7-format hashes](images/dc8/10.png)
+1. netdiscover ARP scan of the host-only network
 
-**Credential cracking and authenticated RCE**
+   ![netdiscover ARP scan of the host-only network](images/dc8/01.png)
 
-![user row data, including the Drupal7 password hash for john](images/dc8/11.png)
-![hashid confirming the Drupal > v7.x hash format](images/dc8/12.png)
-![john cracking the hash against rockyou.txt in seconds](images/dc8/13.png)
-![gobuster directory enumeration — no additional hidden paths](images/dc8/14.png)
-![logged into Drupal as john](images/dc8/15.png)
-![Contact Us webform node, viewable/editable by john](images/dc8/16.png)
-![Webform form-components tab — Name/Email/Details fields](images/dc8/17.png)
-![Form settings — confirmation message field, Filtered HTML by default](images/dc8/18.png)
-![confirmation message saved after switching to the PHP code text format](images/dc8/19.png)
-![form settings updated, PHP payload now stored as the confirmation message](images/dc8/20.png)
+2. The `dc8` entry in `/etc/hosts`
 
-**RCE to reverse shell, privilege escalation, root**
+   ![The dc8 entry in /etc/hosts](images/dc8/02.png)
 
-![RCE confirmed — id executed via the rendered confirmation message](images/dc8/21.png)
-![browser address bar showing the reverse-shell cmd payload about to be requested](images/dc8/22.png)
-![shell caught as www-data, enumerating SUID binaries](images/dc8/23.png)
-![sudo -i and searchsploit exim — CVE-2019-10149 candidates listed](images/dc8/24.png)
-![searchsploit -m fetching the Exim 4.87-4.91 local privesc PoC](images/dc8/25.png)
-![Python HTTP server on Kali, serving the exploit](images/dc8/26.png)
-![wget pulling and chmod +x'ing the exploit on dc8](images/dc8/27.png)
-![running the exploit with the netcat delivery mode — root-equivalent shell obtained](images/dc8/28.png)
-![root shell confirmed, flag file read](images/dc8/29.png)
+3. `nmap -A` against `dc8`: SSH and Apache with Drupal 7
+
+   ![nmap -A against dc8: SSH and Apache with Drupal 7](images/dc8/03.png)
+
+4. DC-8 home page with the "Very Important Message" notice
+
+   ![DC-8 home page with the "Very Important Message" notice](images/dc8/04.png)
+
+5. `?nid=1` working normally
+
+   ![?nid=1 working normally](images/dc8/05.png)
+
+6. `?nid='` returning a database error from `mypages.module`
+
+   ![?nid=' returning a database error from mypages.module](images/dc8/06.png)
+
+7. Starting sqlmap against `nid`
+
+   ![Starting sqlmap against nid](images/dc8/07.png)
+
+8. The two databases: `d7db` and `information_schema`
+
+   ![The two databases: d7db and information_schema](images/dc8/08.png)
+
+9. sqlmap listing the tables, with four injection types
+
+   ![sqlmap listing the tables, with four injection types](images/dc8/09.png)
+
+10. Tables in `d7db`, including `users`
+
+    ![Tables in d7db, including users](images/dc8/10.png)
+
+11. sqlmap command to dump the `users` table
+
+    ![sqlmap command to dump the users table](images/dc8/11.png)
+
+12. `john`'s row, with the hash and the password sqlmap had already found
+
+    ![john's row, with the hash and the password sqlmap had already found](images/dc8/12.png)
+
+### Cracking the hash and code execution in Drupal
+
+13. hashID identifying a Drupal 7 hash
+
+    ![hashID identifying a Drupal 7 hash](images/dc8/13.png)
+
+14. John the Ripper cracking the hash with its default wordlist
+
+    ![John the Ripper cracking the hash with its default wordlist](images/dc8/14.png)
+
+15. Gobuster results, limited to status 200
+
+    ![Gobuster results, limited to status 200](images/dc8/15.png)
+
+16. The Drupal login page
+
+    ![The Drupal login page](images/dc8/16.png)
+
+17. The Contact Us page with Edit and Webform tabs, logged in as `john`
+
+    ![The Contact Us page with Edit and Webform tabs, logged in as john](images/dc8/17.png)
+
+18. Webform components: Name, Email Address and Details
+
+    ![Webform components: Name, Email Address and Details](images/dc8/18.png)
+
+19. Form settings: the confirmation message, set to Filtered HTML
+
+    ![Form settings: the confirmation message, set to Filtered HTML](images/dc8/19.png)
+
+20. The confirmation message saved with PHP code
+
+    ![The confirmation message saved with PHP code](images/dc8/20.png)
+
+21. `cmd=id` returning `www-data` on the confirmation page
+
+    ![cmd=id returning www-data on the confirmation page](images/dc8/21.png)
+
+### Reverse shell, escalation and root
+
+22. Reverse shell command in the address bar
+
+    ![Reverse shell command in the address bar](images/dc8/22.png)
+
+23. Shell as `www-data`, and the SUID files, including `exim4`
+
+    ![Shell as www-data, and the SUID files, including exim4](images/dc8/23.png)
+
+24. SearchSploit results for Exim
+
+    ![SearchSploit results for Exim](images/dc8/24.png)
+
+25. Copying exploit 46996 (CVE-2019-10149)
+
+    ![Copying exploit 46996 (CVE-2019-10149)](images/dc8/25.png)
+
+26. Python HTTP server on Kali
+
+    ![Python HTTP server on Kali](images/dc8/26.png)
+
+27. Download failing in `/var/www/html`, then working in `/tmp`
+
+    ![Download failing in /var/www/html, then working in /tmp](images/dc8/27.png)
+
+28. Running the exploit: root shell on local port 31337
+
+    ![Running the exploit: root shell on local port 31337](images/dc8/28.png)
+
+29. Contents of `flag.txt`
+
+    ![Contents of flag.txt](images/dc8/29.png)
 
 ## Mistakes and corrections
 

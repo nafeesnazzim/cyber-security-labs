@@ -110,38 +110,107 @@ This was the longest chain in the series, and no step needed a public CVE:
 
 ## How I found it
 
-**Recon and blind SQL injection**
+### Recon and SQL injection
 
-![ARP scan of the host-only network](images/dc9/01.png)
-![/etc/hosts entry for dc9](images/dc9/02.png)
-![nmap -A against dc9 — only Apache open, SSH filtered](images/dc9/03.png)
-![the Example.com Staff Details homepage](images/dc9/04.png)
-![the Search page, baseline test query](images/dc9/05.png)
-![Burp: ' OR 1=1-- returning every staff record](images/dc9/06.png)
-![Burp: UNION SELECT with five NULL columns confirming the injection](images/dc9/07.png)
-![enumerating information_schema.schemata through the UNION point](images/dc9/08.png)
-![enumerating table names in the Staff schema — Users and UserDetails found](images/dc9/09.png)
+1. netdiscover ARP scan of the host-only network
 
-**Credential dump, LFI, and port knocking**
+   ![netdiscover ARP scan of the host-only network](images/dc9/01.png)
 
-![dumping username/password pairs from Staff.Users via the UNION point](images/dc9/10.png)
-![cracking the recovered MD5 hash on CrackStation](images/dc9/11.png)
-![enumerating columns of the UserDetails table](images/dc9/12.png)
-![enumerating UserDetails' own column names — username, password, etc.](images/dc9/13.png)
-![dumping the full UserDetails username/password set via the UNION point](images/dc9/14.png)
-![authenticated LFI — /etc/passwd read via the admin Manage file viewer](images/dc9/15.png)
-![LFI reading /etc/knockd.conf — the port-knock sequence exposed](images/dc9/16.png)
-![performing the knock sequence from Kali](images/dc9/17.png)
-![building users.txt and pass.txt from the recovered account/password data](images/dc9/18.png)
+2. The `dc9` entry in `/etc/hosts`
 
-**Brute forcing, privilege escalation, root**
+   ![The dc9 entry in /etc/hosts](images/dc9/02.png)
 
-![hydra finding multiple valid SSH credentials from the recovered password set](images/dc9/19.png)
-![SSH as janitor, confirming shell access after the knock opened the port](images/dc9/20.png)
-![a second hydra pass turning up a fourth valid credential](images/dc9/21.png)
-![SSH as fredf, sudo -l exposing the NOPASSWD test binary](images/dc9/22.png)
-![generating a root-equivalent passwd entry and appending it via the sudo test binary](images/dc9/23.png)
-![root shell confirmed, flag file read — the final DC box](images/dc9/24.png)
+3. `nmap -A` against `dc9`: only Apache is open and SSH is filtered
+
+   ![nmap -A against dc9: only Apache is open and SSH is filtered](images/dc9/03.png)
+
+4. Example.com Staff Details home page
+
+   ![Example.com Staff Details home page](images/dc9/04.png)
+
+5. The Search page
+
+   ![The Search page](images/dc9/05.png)
+
+6. Burp Suite: `' or 1=1--` returning every staff record
+
+   ![Burp Suite: ' or 1=1-- returning every staff record](images/dc9/06.png)
+
+7. Burp Suite: UNION query with six columns
+
+   ![Burp Suite: UNION query with six columns](images/dc9/07.png)
+
+8. Listing the databases through the UNION query
+
+   ![Listing the databases through the UNION query](images/dc9/08.png)
+
+9. Tables in the `Staff` database: `StaffDetails` and `Users`
+
+   ![Tables in the Staff database: StaffDetails and Users](images/dc9/09.png)
+
+### Credentials, file inclusion and port knocking
+
+10. `admin` and the MD5 hash from `Staff.Users`
+
+    ![admin and the MD5 hash from Staff.Users](images/dc9/10.png)
+
+11. CrackStation resolving the MD5 hash
+
+    ![CrackStation resolving the MD5 hash](images/dc9/11.png)
+
+12. The `UserDetails` table in the `users` database
+
+    ![The UserDetails table in the users database](images/dc9/12.png)
+
+13. Columns of `UserDetails`, including `username` and `password`
+
+    ![Columns of UserDetails, including username and password](images/dc9/13.png)
+
+14. Usernames and plain-text passwords from `UserDetails`
+
+    ![Usernames and plain-text passwords from UserDetails](images/dc9/14.png)
+
+15. `/etc/passwd` read through `manage.php`
+
+    ![/etc/passwd read through manage.php](images/dc9/15.png)
+
+16. `/etc/knockd.conf` with the knock sequence
+
+    ![/etc/knockd.conf with the knock sequence](images/dc9/16.png)
+
+17. Sending the knock sequence
+
+    ![Sending the knock sequence](images/dc9/17.png)
+
+18. Creating `users.txt` and `pass.txt`
+
+    ![Creating users.txt and pass.txt](images/dc9/18.png)
+
+### SSH, escalation and root
+
+19. First Hydra run: three valid logins
+
+    ![First Hydra run: three valid logins](images/dc9/19.png)
+
+20. SSH as `janitor`, with a `.secrets-for-putin` folder
+
+    ![SSH as janitor, with a .secrets-for-putin folder](images/dc9/20.png)
+
+21. Second Hydra run: four valid logins, including `fredf`
+
+    ![Second Hydra run: four valid logins, including fredf](images/dc9/21.png)
+
+22. SSH as `fredf`; `sudo -l` shows the rule for the custom program
+
+    ![SSH as fredf; sudo -l shows the rule for the custom program](images/dc9/22.png)
+
+23. Appending a root-level user to `/etc/passwd`
+
+    ![Appending a root-level user to /etc/passwd](images/dc9/23.png)
+
+24. The final flag
+
+    ![The final flag](images/dc9/24.png)
 
 ## MITRE ATT&CK mapping
 

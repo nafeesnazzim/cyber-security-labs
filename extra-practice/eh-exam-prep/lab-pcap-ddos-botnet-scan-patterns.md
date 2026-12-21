@@ -62,35 +62,63 @@ I did not record a verdict. The combination above (a very large number of outbou
 
 ### Scan, spam and C2 patterns
 
-![ip.src == 147.32.84.165 SYN without ACK: 65,233 packets, many marked as retransmissions](images/pcap-botnet-patterns/1.png)
+1. `ip.src == 147.32.84.165 && tcp.flags.syn == 1 && tcp.flags.ack == 0`: 65,233 packets, many marked as retransmissions
 
-![SYN with ACK: only 1,871 accepted connections](images/pcap-botnet-patterns/2.png)
+   ![ip.src == 147.32.84.165 && tcp.flags.syn == 1 && tcp.flags.ack == 0: 65,233 packets, many marked as retransmissions](images/pcap-botnet-patterns/1.png)
 
-![tcp.port == 25: SYNs to many mail exchangers](images/pcap-botnet-patterns/3.png)
+2. `tcp.flags.syn == 1 && tcp.flags.ack == 1`: only 1,871 SYN+ACK packets
 
-![irc filter: port 6667 packets that read as HTTP POST and response](images/pcap-botnet-patterns/4.png)
+   ![tcp.flags.syn == 1 && tcp.flags.ack == 1: only 1,871 SYN+ACK packets](images/pcap-botnet-patterns/2.png)
 
-![dns.qry.name contains .ru: matches include .rub advertising hosts and a burst of MX lookups for .ru domains](images/pcap-botnet-patterns/5.png)
+3. `tcp.port == 25`: SYNs to many mail exchangers
 
-![http.request.uri contains p6.asp: GET /p6.asp?MAC=...&Publicer=dc99 answered 500 each time](images/pcap-botnet-patterns/6.png)
+   ![tcp.port == 25: SYNs to many mail exchangers](images/pcap-botnet-patterns/3.png)
 
-![http.host contains nocomcom: executable downloads over HTTP/1.0](images/pcap-botnet-patterns/7.png)
+4. `irc`: port 6667 packets that read as HTTP POST requests and responses
 
-![tcp.port == 65500: long conversation with retransmissions and duplicate ACKs](images/pcap-botnet-patterns/8.png)
+   ![irc: port 6667 packets that read as HTTP POST requests and responses](images/pcap-botnet-patterns/4.png)
+
+5. `dns.qry.name contains ".ru"`: advertising hosts in `.rub` and similar names, and a burst of MX lookups for `.ru` domains
+
+   ![dns.qry.name contains ".ru": advertising hosts in .rub and similar names, and a burst of MX lookups for .ru domains](images/pcap-botnet-patterns/5.png)
+
+6. `http.request.uri contains "p6.asp"`: the check-in URL with the host's MAC address, answered with 500 each time
+
+   ![http.request.uri contains "p6.asp": the check-in URL with the host's MAC address, answered with 500 each time](images/pcap-botnet-patterns/6.png)
+
+7. `http.host contains "nocomcom"`: executable downloads over HTTP/1.0
+
+   ![http.host contains "nocomcom": executable downloads over HTTP/1.0](images/pcap-botnet-patterns/7.png)
+
+8. `tcp.port == 65500`: long conversation with retransmissions and duplicate ACKs
+
+   ![tcp.port == 65500: long conversation with retransmissions and duplicate ACKs](images/pcap-botnet-patterns/8.png)
 
 ### Attack-type checks
 
-![udp.srcport == 53 && frame.len > 512: large DNS replies to lookups the host made](images/pcap-botnet-patterns/attack-types/1.png)
+9. `udp.srcport == 53 && frame.len > 512`: large DNS replies to lookups the host made
 
-![udp.srcport == 123 && frame.len > 200: 0 packets](images/pcap-botnet-patterns/attack-types/2.png)
+   ![udp.srcport == 53 && frame.len > 512: large DNS replies to lookups the host made](images/pcap-botnet-patterns/attack-types/1.png)
 
-![udp.srcport == 1900: 0 packets](images/pcap-botnet-patterns/attack-types/3.png)
+10. `udp.srcport == 123 && frame.len > 200`: 0 packets
 
-![tcp.flags.syn == 1 && tcp.flags.ack == 0: 65,467 packets over the whole capture](images/pcap-botnet-patterns/attack-types/4.png)
+    ![udp.srcport == 123 && frame.len > 200: 0 packets](images/pcap-botnet-patterns/attack-types/2.png)
 
-![tcp.flags.reset == 1 && tcp.flags.ack == 1: 2,307 RST/ACKs, some received and some sent by the host](images/pcap-botnet-patterns/attack-types/5.png)
+11. `udp.srcport == 1900`: 0 packets
 
-![arp.opcode == 2: the same MAC announcing 147.32.84.165 about once a minute](images/pcap-botnet-patterns/attack-types/6.png)
+    ![udp.srcport == 1900: 0 packets](images/pcap-botnet-patterns/attack-types/3.png)
+
+12. `tcp.flags.syn == 1 && tcp.flags.ack == 0`: 65,467 packets over the whole capture
+
+    ![tcp.flags.syn == 1 && tcp.flags.ack == 0: 65,467 packets over the whole capture](images/pcap-botnet-patterns/attack-types/4.png)
+
+13. `tcp.flags.reset == 1 && tcp.flags.ack == 1`: 2,307 RST/ACKs, some received and some sent by the host
+
+    ![tcp.flags.reset == 1 && tcp.flags.ack == 1: 2,307 RST/ACKs, some received and some sent by the host](images/pcap-botnet-patterns/attack-types/5.png)
+
+14. `arp.opcode == 2`: the same MAC announcing 147.32.84.165 about once a minute
+
+    ![arp.opcode == 2: the same MAC announcing 147.32.84.165 about once a minute](images/pcap-botnet-patterns/attack-types/6.png)
 
 ## MITRE ATT&CK mapping
 

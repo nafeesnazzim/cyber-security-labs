@@ -56,56 +56,105 @@ Continuing from [DC-1](lab-dc1.md), compromise DC-2 (VulnHub) from host discover
 
 ## How I found it
 
-1. Confirming attacker IP
-   ![Attacker IP via ip a](images/dc2/1.png)
-2. Host discovery
-   ![nmap host sweep](images/dc2/2.png)
-3. Adding the dc-2 hostname to /etc/hosts
-   ![/etc/hosts edit](images/dc2/3.png)
-4. Full port/service scan
-   ![nmap service scan](images/dc2/4.png)
-5. DC-2 WordPress homepage
-   ![DC-2 homepage](images/dc2/5.png)
-6. Flag 1, hinting at a custom wordlist
-   ![Flag 1 page](images/dc2/6.png)
-7. Building a custom wordlist with CeWL
-   ![CeWL wordlist generation](images/dc2/7.png)
-8. Enumerating WordPress users with WPScan
-   ![WPScan user enumeration](images/dc2/8.png)
-9. Three usernames identified
-   ![WPScan usernames found](images/dc2/9.png)
-10. Saving the found usernames to a file
-    ![creds file](images/dc2/10.png)
-11. Running the WPScan password attack
-    ![WPScan password attack starting](images/dc2/11.png)
-12. Valid credentials found for both accounts (passwords blurred)
-    ![WPScan valid combinations, passwords blurred](images/dc2/12.png)
-13. Logged into WordPress admin as jerry
+1. Attacker IP addresses from `ip a`
+
+   ![Attacker IP addresses from ip a](images/dc2/1.png)
+
+2. `nmap -sn` sweep of the host-only network
+
+   ![nmap -sn sweep of the host-only network](images/dc2/2.png)
+
+3. The `dc-2` entry in `/etc/hosts`
+
+   ![The dc-2 entry in /etc/hosts](images/dc2/3.png)
+
+4. Full port and version scan of `dc-2`
+
+   ![Full port and version scan of dc-2](images/dc2/4.png)
+
+5. DC-2 WordPress home page
+
+   ![DC-2 WordPress home page](images/dc2/5.png)
+
+6. Flag 1, hinting at CeWL
+
+   ![Flag 1, hinting at CeWL](images/dc2/6.png)
+
+7. CeWL building a wordlist from the site
+
+   ![CeWL building a wordlist from the site](images/dc2/7.png)
+
+8. WPScan findings, including XML-RPC and WordPress 4.7.10
+
+   ![WPScan findings, including XML-RPC and WordPress 4.7.10](images/dc2/8.png)
+
+9. WPScan identifying `admin`, `jerry` and `tom`
+
+   ![WPScan identifying admin, jerry and tom](images/dc2/9.png)
+
+10. The `creds` file with the two usernames
+
+    ![The creds file with the two usernames](images/dc2/10.png)
+
+11. Starting the WPScan password attack
+
+    ![Starting the WPScan password attack](images/dc2/11.png)
+
+12. Valid passwords found for `jerry` and `tom`
+
+    ![Valid passwords found for jerry and tom](images/dc2/12.png)
+
+13. WordPress dashboard as `jerry`
+
     ![WordPress dashboard as jerry](images/dc2/13.png)
+
 14. Flag 2, pointing at another entry point
-    ![Flag 2 page](images/dc2/14.png)
-15. SSH login as tom on port 7744
-    ![SSH login prompt](images/dc2/15.png)
-16. Restricted shell — flag3.txt visible, cat unavailable
-    ![rbash ls and failed cat](images/dc2/16.png)
-17. Checking the restricted shell's allowed commands
-    ![allowed commands in usr/bin](images/dc2/17.png)
-18. Escaping the restricted shell via vi
-    ![vi shell escape](images/dc2/18.png)
-19. Rebuilding PATH in the unrestricted shell
-    ![export PATH and ls](images/dc2/19.png)
-20. Flag 3, hinting at su
-    ![flag3.txt contents](images/dc2/20.png)
-21. Switching to jerry with su
-    ![su jerry](images/dc2/21.png)
-22. jerry's sudo rights: NOPASSWD git as root
-    ![sudo -l as jerry](images/dc2/22.png)
-23. Escaping git's pager to a root shell
-    ![root shell via sudo git](images/dc2/23.png)
-24. Confirming full root sudo rights
+
+    ![Flag 2, pointing at another entry point](images/dc2/14.png)
+
+15. SSH login as `tom` on port 7744
+
+    ![SSH login as tom on port 7744](images/dc2/15.png)
+
+16. Restricted shell: `flag3.txt` is visible but `cat` is not found
+
+    ![Restricted shell: flag3.txt is visible but cat is not found](images/dc2/16.png)
+
+17. Commands allowed in the restricted shell
+
+    ![Commands allowed in the restricted shell](images/dc2/17.png)
+
+18. Setting the shell from inside `vi`
+
+    ![Setting the shell from inside vi](images/dc2/18.png)
+
+19. Setting a normal `PATH` in the unrestricted shell
+
+    ![Setting a normal PATH in the unrestricted shell](images/dc2/19.png)
+
+20. Flag 3, hinting at `su`
+
+    ![Flag 3, hinting at su](images/dc2/20.png)
+
+21. Switching to `jerry` with `su`
+
+    ![Switching to jerry with su](images/dc2/21.png)
+
+22. `sudo -l` as `jerry`: NOPASSWD for `/usr/bin/git`
+
+    ![sudo -l as jerry: NOPASSWD for /usr/bin/git](images/dc2/22.png)
+
+23. Root shell from the `git` pager
+
+    ![Root shell from the git pager](images/dc2/23.png)
+
+24. `sudo -l` as root
+
     ![sudo -l as root](images/dc2/24.png)
-25. Reading the final flag
-    ![final-flag.txt](images/dc2/25.png)
+
+25. Contents of `final-flag.txt`
+
+    ![Contents of final-flag.txt](images/dc2/25.png)
 
 ## MITRE ATT&CK mapping
 

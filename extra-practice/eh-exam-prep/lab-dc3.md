@@ -84,51 +84,149 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
 ## How I found it
 
-**Recon and SQLi confirmation**
+### Recon and SQL injection
 
-![nmap host discovery](images/dc3/01.png)
-![nmap -A against 192.168.56.115 — only port 80, Joomla](images/dc3/02.png)
-![/etc/hosts entry for dc-3](images/dc3/03.png)
-![gobuster directory enumeration](images/dc3/04.png)
-![joomscan — Joomla 3.7.0, directory listing exposed, admin panel found](images/dc3/05.png)
-![CVE-2017-8917 / EDB-42033 — Joomla 3.7.0 com_fields SQL injection](images/dc3/06.png)
-![sqlmap confirming the injection and enumerating databases](images/dc3/07.png)
-![sqlmap --dbs output](images/dc3/08.png)
-![sqlmap re-run against the same injection point](images/dc3/09.png)
-![sqlmap --dbs output (repeat run)](images/dc3/10.png)
+1. `nmap -sn` sweep finding 192.168.56.115
 
-**Dumping and cracking credentials**
+   ![nmap -sn sweep finding 192.168.56.115](images/dc3/01.png)
 
-![sqlmap enumerating the users table columns](images/dc3/11.png)
-![users table column list](images/dc3/12.png)
-![sqlmap dumping username/password for the admin account](images/dc3/13.png)
-![admin credential row — username admin, bcrypt hash shown in full](images/dc3/14.png)
-![hash cracked against a public lookup service — cracked password: snoopy](images/dc3/15.png)
+2. `nmap -A` against the target: only port 80, running Joomla
 
-**Authenticated RCE via the template editor**
+   ![nmap -A against the target: only port 80, running Joomla](images/dc3/02.png)
 
-![DC-3's own challenge banner — "no clues", root required](images/dc3/16.png)
-![logged into Joomla administrator as admin](images/dc3/17.png)
-![Templates: Templates — Beez3 and Protostar installed](images/dc3/18.png)
-![Protostar template file browser](images/dc3/19.png)
-![creating reverse-shell.php under the Beez3 template](images/dc3/20.png)
-![locating the pentestmonkey php-reverse-shell.php on Kali](images/dc3/21.png)
-![reverse shell source, IP/port configured for the Kali box](images/dc3/22.png)
-![preparing the reverse shell payload on Kali before pasting it in](images/dc3/23.png)
-![Beez3 editor confirming the file was created](images/dc3/24.png)
-![reverse shell source as pasted into the template editor](images/dc3/25.png)
-![triggering the deployed shell over HTTP — first attempt, listener not yet up](images/dc3/26.png)
+3. The `dc-3` entry in `/etc/hosts`
 
-**Shell, enumeration, privesc to root**
+   ![The dc-3 entry in /etc/hosts](images/dc3/03.png)
 
-![netcat listener catching the callback — shell as www-data](images/dc3/27.png)
-![/etc/passwd — single interactive user, dc3](images/dc3/28.png)
-![home directory listing — nothing directly useful as www-data](images/dc3/29.png)
-![CVE-2016-4557 — eBPF double-fdput() local root, Ubuntu 16.04/kernel 4.4.x](images/dc3/30.png)
-![fetching and extracting the exploit tarball](images/dc3/31.png)
-![compiling the exploit](images/dc3/32.png)
-![running the exploit — root privileges obtained](images/dc3/33.png)
-![root shell, flag file read](images/dc3/34.png)
+4. Gobuster directory enumeration
+
+   ![Gobuster directory enumeration](images/dc3/04.png)
+
+5. JoomScan reporting Joomla 3.7.0, directory listing and the admin page
+
+   ![JoomScan reporting Joomla 3.7.0, directory listing and the admin page](images/dc3/05.png)
+
+6. Exploit Database entry for CVE-2017-8917 (EDB-42033)
+
+   ![Exploit Database entry for CVE-2017-8917 (EDB-42033)](images/dc3/06.png)
+
+7. sqlmap command against the `list[fullordering]` parameter
+
+   ![sqlmap command against the list[fullordering] parameter](images/dc3/07.png)
+
+8. sqlmap confirming two injection types and listing five databases
+
+   ![sqlmap confirming two injection types and listing five databases](images/dc3/08.png)
+
+9. The same sqlmap command run again
+
+   ![The same sqlmap command run again](images/dc3/09.png)
+
+10. Second run: the same five databases, resumed from the saved session
+
+    ![Second run: the same five databases, resumed from the saved session](images/dc3/10.png)
+
+### Dumping and cracking credentials
+
+11. sqlmap command to list columns and dump data
+
+    ![sqlmap command to list columns and dump data](images/dc3/11.png)
+
+12. Columns of the users table
+
+    ![Columns of the users table](images/dc3/12.png)
+
+13. The command with the invalid `--password,username` option
+
+    ![The command with the invalid --password,username option](images/dc3/13.png)
+
+14. The `admin` row with its password hash
+
+    ![The admin row with its password hash](images/dc3/14.png)
+
+15. The hash cracked to `snoopy` by a public lookup service
+
+    ![The hash cracked to snoopy by a public lookup service](images/dc3/15.png)
+
+### Authenticated RCE through the template editor
+
+16. DC-3 home page, logged in as `admin`: one flag, one entry point and no clues
+
+    ![DC-3 home page, logged in as admin: one flag, one entry point and no clues](images/dc3/16.png)
+
+17. Joomla control panel
+
+    ![Joomla control panel](images/dc3/17.png)
+
+18. Installed templates: Beez3 and Protostar
+
+    ![Installed templates: Beez3 and Protostar](images/dc3/18.png)
+
+19. File list of the Protostar template
+
+    ![File list of the Protostar template](images/dc3/19.png)
+
+20. New `reverse-shell.php` created in the Beez3 template
+
+    ![New reverse-shell.php created in the Beez3 template](images/dc3/20.png)
+
+21. Finding `php-reverse-shell.php` on Kali
+
+    ![Finding php-reverse-shell.php on Kali](images/dc3/21.png)
+
+22. Payload settings, with `$ip` wrongly set to the target (192.168.56.115)
+
+    ![Payload settings, with $ip wrongly set to the target (192.168.56.115)](images/dc3/22.png)
+
+23. Copying the payload and opening it in nano on Kali
+
+    ![Copying the payload and opening it in nano on Kali](images/dc3/23.png)
+
+24. The payload pasted into the template editor
+
+    ![The payload pasted into the template editor](images/dc3/24.png)
+
+25. First request to the shell: connection refused
+
+    ![First request to the shell: connection refused](images/dc3/25.png)
+
+### Shell, enumeration and root
+
+26. Netcat catching the shell as `www-data`
+
+    ![Netcat catching the shell as www-data](images/dc3/26.png)
+
+27. `/etc/passwd`, with one ordinary user, `dc3`
+
+    ![/etc/passwd, with one ordinary user, dc3](images/dc3/27.png)
+
+28. Contents of `/home/dc3`
+
+    ![Contents of /home/dc3](images/dc3/28.png)
+
+29. Exploit Database entry for CVE-2016-4557 (EDB-39772)
+
+    ![Exploit Database entry for CVE-2016-4557 (EDB-39772)](images/dc3/29.png)
+
+30. First exploit download failing with "Permission denied"
+
+    ![First exploit download failing with "Permission denied"](images/dc3/31.png)
+
+31. Unpacking the exploit archive
+
+    ![Unpacking the exploit archive](images/dc3/30.png)
+
+32. Compiling the exploit
+
+    ![Compiling the exploit](images/dc3/32.png)
+
+33. Running the exploit and confirming uid 0
+
+    ![Running the exploit and confirming uid 0](images/dc3/33.png)
+
+34. Root shell and the flag
+
+    ![Root shell and the flag](images/dc3/34.png)
 
 ## Mistakes and corrections
 
