@@ -7,7 +7,8 @@ Reads .portfolio/roadmap.json and every entry file in phase-*/week*-*/, then rew
   - CHANGELOG.md       (fully generated journal log)
 
 An entry is a markdown file named learn-<slug>.md or lab-<slug>.md (no dates: order comes from the roadmap)
-inside a week folder, with YAML front matter that has every key in REQUIRED.
+inside a week folder, with YAML front matter. `title` is required, and the other keys in EXPECTED are
+reported if they are missing.
 A week is "complete" when it has at least one learn entry AND one lab entry.
 
 Run from the repo root:  python3 .portfolio/build_index.py
@@ -19,7 +20,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY_RE = re.compile(r"^(learn|lab)-(.+)\.md$")
-REQUIRED = ("title", "type", "section", "source", "tags")  # attack and tools are left out when empty
+EXPECTED = ("title", "type", "section", "source", "tags")  # attack and tools are left out when empty
 MAX_TECHNIQUES = 3  # shown per entry in the README table; the entry itself lists them all
 
 
@@ -35,9 +36,11 @@ def front_matter(path):
         if v.startswith("[") and v.endswith("]"):
             v = [x.strip().strip('"').strip("'") for x in v[1:-1].split(",") if x.strip()]
         data[k.strip()] = v
-    missing = [k for k in REQUIRED if k not in data]
+    missing = [k for k in EXPECTED if k not in data]
+    if "title" in missing:
+        raise SystemExit(f"{path.relative_to(ROOT)}: front matter needs a title")
     if missing:
-        raise SystemExit(f"{path.relative_to(ROOT)}: front matter is missing {', '.join(missing)}")
+        print(f"Note: {path.relative_to(ROOT)} has no {', '.join(missing)}")
     return data
 
 
@@ -127,6 +130,7 @@ def build_readme_block(roadmap, weeks):
     active = [x for x in weeks if x["entries"]]
     entries = [e for x in weeks for e in x["entries"]]
     notes = sum(e["type"] == "learn" for e in entries)
+    practical = sum(e["type"] == "learn" and bool(e["tools"]) for e in entries)
 
     def shield(label, msg, colour):
         esc = lambda s: quote(s.replace("-", "--").replace("_", "__"), safe="")
@@ -134,12 +138,14 @@ def build_readme_block(roadmap, weeks):
 
     out = [f"![Entries]({shield('entries', str(len(entries)), '2ea44f')}) "
            f"![Weeks with entries]({shield('weeks with entries', f'{len(active)} of {total}', 'dbab09')})", "",
-           f"**{plural(len(entries), 'entry', 'entries')} so far:** {plural(notes, 'set', 'sets')} of notes and "
-           f"{plural(len(entries) - notes, 'hands-on lab')}.", ""]
+           f"**{plural(len(entries), 'entry', 'entries')} so far:** {plural(notes, 'set', 'sets')} of notes"
+           f"{f' ({practical} with hands-on labs in them)' if practical else ''} and "
+           f"{plural(len(entries) - notes, 'separate hands-on lab')}.", ""]
     for x in active:
         n = sum(e["type"] == "learn" for e in x["entries"])
         k = len(x["entries"]) - n
-        parts = ([plural(n, "set", "sets") + " of notes"] if n else []) + ([plural(k, "lab")] if k else [])
+        h = sum(e["type"] == "learn" and bool(e["tools"]) for e in x["entries"])  # notes that used tools
+        parts = ([plural(n, "set", "sets") + " of notes" + (f", {h} with hands-on labs" if h else "")] if n else []) + ([plural(k, "lab")] if k else [])
         title = x["week"]["title"][0].upper() + x["week"]["title"][1:]
         out.append(f"- **{week_label(x['week'])}** ({title}): {' and '.join(parts)}")
     status = f"{plural(done, 'week')} complete so far." if done else "No week is complete yet."
