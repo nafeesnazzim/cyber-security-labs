@@ -6,12 +6,14 @@
 
 | Week | Topic | Status | Entries |
 |---|---|---|---|
-| Week 12 | AWS foundations & the shared responsibility model | ⬜ | — |
-| Week 13 | IAM in depth | ⬜ | — |
-| Week 14 | Networking & storage in AWS: VPC and S3 | ⬜ | — |
-| Week 15 | Logging & visibility in AWS | ⬜ | — |
-| Week 16 | Cloud misconfigurations, the attacker's-eye view | ⬜ | — |
-| Week 17 | 🔄 Checkpoint: cloud audit + certification decision point | ⬜ | — |
+| Week 12 | AWS foundations & the shared responsibility model | ⬜ | None yet |
+| Week 13 | IAM in depth | ⬜ | None yet |
+| Week 14 | Networking & storage in AWS: VPC and S3 | ⬜ | None yet |
+| Week 15 | Logging & visibility in AWS | ⬜ | None yet |
+| Week 16 | Cloud misconfigurations, the attacker's-eye view | ⬜ | None yet |
+| Week 17 | 🔄 Checkpoint: cloud audit + certification decision point | ⬜ | None yet |
+
+✅ complete · 🟡 started · ⬜ not started
 
 📘 learning notes · 🧪 hands-on lab
 

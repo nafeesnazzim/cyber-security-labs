@@ -1,42 +1,56 @@
 ---
 title: "Homelab Build: Isolated VirtualBox Lab"
 type: lab
-phase: 1
-week: 4
-source: Homelab
+section: "Phase 1, Week 4"
+source: Home lab
+attack: []
 tools: [VirtualBox, Kali Linux, Windows, Wireshark, Nmap, OpenVAS, Metasploit]
 tags: [homelab, virtualbox, network-isolation, lab-safety]
 ---
 
 # Homelab Build: Isolated VirtualBox Lab
 
-## Purpose
-An isolated VirtualBox environment for practising packet analysis, vulnerability scanning, exploitation and systems administration without touching my home network or the internet.
+> **Status:** this lab is currently uninstalled and will be rebuilt later. This page describes how it was set up.
 
-## Network design
-- Every VM uses a single VirtualBox **host-only adapter** on `192.168.56.0/24`.
-- No NAT or bridged adapter is attached while testing.
-- A host-only network connects only the VMs and the host machine, so scans and exploits cannot reach my home network or the internet.
+## Objective
 
-## Virtual machines
-All software is kept on its latest release (VirtualBox, Kali Linux, Windows).
+Build a VirtualBox environment for practising packet analysis, vulnerability scanning, exploitation and systems administration without touching my home network.
+
+## Environment
 
 | VM | Role | RAM |
 |---|---|---|
 | Kali Linux | Attacker: scanning, exploitation, packet capture | 4 GB |
 | Windows | Target and Windows administration practice | 2 GB |
 
-## Snapshots
-I take a clean snapshot of each VM before every exercise and roll back to it afterwards, so each exercise starts from a known state.
+The VulnHub machines in my [exam prep labs](../../extra-practice/eh-exam-prep/) ran as extra targets on the same network.
 
-## Tools installed
+## What I did
+
+### Network design
+- I put the VMs on a VirtualBox **host-only adapter** on `192.168.56.0/24`.
+- A host-only network connects only the VMs and the host machine, so a VM with no other adapter can't reach my home network or the internet.
+- My rule was to attach no NAT or bridged adapter while testing. I didn't always follow it (see Mistakes and corrections).
+
+### Snapshots
+I took a clean snapshot of each VM before an exercise and rolled back to it afterwards, so each exercise started from a known state.
+
+### Tools installed
 - Wireshark: packet capture and analysis
 - Nmap: host discovery and port scanning
 - OpenVAS: vulnerability scanning
 - Metasploit: exploitation practice against my own targets
 
-## Safety rules
-1. Only test machines I own inside this host-only network.
+### Safety rules
+1. Only test machines I own inside the host-only network.
 2. Never point tools at public IP addresses or anyone else's systems.
-3. No NAT or bridged adapter while an exercise is running.
+3. Attach no NAT or bridged adapter while an exercise is running.
 4. Roll back to a clean snapshot after each exercise.
+
+## Mistakes and corrections
+
+- **Kali had a NAT adapter during some labs.** The screenshots in [DC-1](../../extra-practice/eh-exam-prep/lab-dc1.md) and [DC-2](../../extra-practice/eh-exam-prep/lab-dc2.md) show a second address on Kali, 10.0.2.15, which is VirtualBox's default NAT range. That broke rule 3, because the attacker machine could reach the internet while I was testing. The safer order is to download what's needed first, remove the NAT adapter, and only then start the exercise.
+
+## Tools used
+
+VirtualBox, Kali Linux, Windows, Wireshark, Nmap, OpenVAS and Metasploit.

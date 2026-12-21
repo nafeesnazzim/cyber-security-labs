@@ -7,10 +7,12 @@
 | Week | Topic | Status | Entries |
 |---|---|---|---|
 | Week 7 | Python, refreshed and security-flavoured | 🟡 | [🧪 Python TCP Port Scanner](week-07-python-refreshed-security-flavoured/lab-python-port-scanner.md) |
-| Week 8 | Talking to APIs with Python | ⬜ | — |
-| Week 9 | boto3, part 1: reading your AWS account in code | ⬜ | — |
-| Week 10 | boto3, part 2: your three audit scripts | ⬜ | — |
-| Week 11 | 🔄 Checkpoint: PowerShell basics & a small end-to-end tool | ⬜ | — |
+| Week 8 | Talking to APIs with Python | ⬜ | None yet |
+| Week 9 | boto3, part 1: reading your AWS account in code | ⬜ | None yet |
+| Week 10 | boto3, part 2: your three audit scripts | ⬜ | None yet |
+| Week 11 | 🔄 Checkpoint: PowerShell basics & a small end-to-end tool | ⬜ | None yet |
+
+✅ complete · 🟡 started · ⬜ not started
 
 📘 learning notes · 🧪 hands-on lab
 
