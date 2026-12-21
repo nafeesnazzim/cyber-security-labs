@@ -3,7 +3,6 @@ title: "Homelab Build: Isolated VirtualBox Lab"
 type: lab
 section: "Phase 1, Week 4"
 source: Home lab
-attack: []
 tools: [VirtualBox, Kali Linux, Windows, Wireshark, Nmap, OpenVAS, Metasploit]
 tags: [homelab, virtualbox, network-isolation, lab-safety]
 ---

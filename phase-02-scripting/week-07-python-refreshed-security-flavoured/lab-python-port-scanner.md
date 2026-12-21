@@ -3,7 +3,6 @@ title: "Python TCP Port Scanner"
 type: lab
 section: "Phase 2, Week 7"
 source: Home lab
-attack: []
 tools: [Python, socket]
 tags: [python, port-scanning, networking, tooling]
 ---

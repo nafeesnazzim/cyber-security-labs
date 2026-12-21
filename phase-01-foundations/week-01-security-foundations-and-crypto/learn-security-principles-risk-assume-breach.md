@@ -4,7 +4,6 @@ type: notes
 section: "Phase 1, Week 1"
 source: Self-study
 attack: [T1552.005, T1078.004, T1530]
-tools: []
 tags: [cia-triad, risk, stride, cvss, defence-in-depth]
 ---
 

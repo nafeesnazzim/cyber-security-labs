@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY_RE = re.compile(r"^(learn|lab)-(.+)\.md$")
-REQUIRED = ("title", "type", "section", "source", "attack", "tools", "tags")
+REQUIRED = ("title", "type", "section", "source", "tags")  # attack and tools are left out when empty
 MAX_TECHNIQUES = 3  # shown per entry in the README table; the entry itself lists them all
 
 
