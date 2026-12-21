@@ -47,7 +47,7 @@
    "number": 4,
    "title": "The Attacker's View (light)",
    "folder": "phase-04-attackers-view",
-   "cert_alignment": "touches eJPT and CEH reconnaissance/scanning/web content, but taught for recognition rather than tradecraft — the real payoff is the detection view, which feeds CySA+ Vulnerability Management and the hunting work in Phase 6.",
+   "cert_alignment": "covers reconnaissance, scanning and web basics that also appear in eJPT and CEH, but for recognition rather than tradecraft. The detection view feeds the Vulnerability Management domain of CySA+ and the hunting work in Phase 6.",
    "weeks": [
     {"first": 18, "last": 18, "title": "Reconnaissance & scanning", "checkpoint": false, "folder": "week-18-reconnaissance-and-scanning"},
     {"first": 19, "last": 19, "title": "Vulnerability & web application basics", "checkpoint": false, "folder": "week-19-vulnerability-and-web-app-basics"},
@@ -58,7 +58,7 @@
    "number": 5,
    "title": "Windows, AD & Logs",
    "folder": "phase-05-windows-ad-logs",
-   "cert_alignment": "the Windows event-log and Active Directory detection content is core CySA+ and Security+ Security Operations material — most enterprise telemetry a hunter reads is Windows and AD, so this is read-the-logs knowledge, not attack knowledge.",
+   "cert_alignment": "Windows event logs and Active Directory support the Security Operations domains of CySA+ and Security+. The aim is to read the logs these attacks leave, not to practise the attacks.",
    "weeks": [
     {"first": 21, "last": 21, "title": "Windows fundamentals & event logs", "checkpoint": false, "folder": "week-21-windows-fundamentals-and-event-logs"},
     {"first": 22, "last": 22, "title": "Active Directory & Kerberos concepts", "checkpoint": false, "folder": "week-22-active-directory-and-kerberos-concepts"},
@@ -69,7 +69,7 @@
    "number": 6,
    "title": "Detection & Threat Hunting",
    "folder": "phase-06-detection-hunting",
-   "cert_alignment": "the heart of the roadmap and, almost domain for domain, CompTIA CySA+ (Security Operations, Vulnerability Management, Incident Response) plus the Detection and Incident Response domains of AWS Security – Specialty. This is where the cloud-hunting skill is actually built.",
+   "cert_alignment": "the heart of the roadmap. It follows the CompTIA CySA+ domains closely (Security Operations, Vulnerability Management, and Incident Response and Management), plus the Detection and Incident Response domains of AWS Certified Security - Specialty (SCS-C03).",
    "weeks": [
     {"first": 24, "last": 24, "title": "The blue team & the hunting mindset", "checkpoint": false, "folder": "week-24-blue-team-and-hunting-mindset"},
     {"first": 25, "last": 25, "title": "SIEM fundamentals with Splunk", "checkpoint": false, "folder": "week-25-siem-fundamentals-with-splunk"},

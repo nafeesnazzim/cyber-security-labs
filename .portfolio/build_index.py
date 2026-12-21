@@ -7,7 +7,7 @@ Reads .portfolio/roadmap.json and every entry file in phase-*/week*-*/, then rew
   - CHANGELOG.md       (fully generated journal log)
 
 An entry is a markdown file named learn-<slug>.md or lab-<slug>.md (no dates: order comes from the roadmap)
-inside a week folder, with YAML front matter containing at least `title`.
+inside a week folder, with YAML front matter that has every key in REQUIRED.
 A week is "complete" when it has at least one learn entry AND one lab entry.
 
 Run from the repo root:  python3 .portfolio/build_index.py
@@ -19,15 +19,15 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY_RE = re.compile(r"^(learn|lab)-(.+)\.md$")
+REQUIRED = ("title", "type", "section", "source", "attack", "tools", "tags")
+MAX_TECHNIQUES = 3  # shown per entry in the README table; the entry itself lists them all
 
 
 def front_matter(path):
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     data = {}
-    if not m:
-        return data
-    for line in m.group(1).splitlines():
+    for line in m.group(1).splitlines() if m else []:
         if ":" not in line or line.startswith(" "):
             continue
         k, v = line.split(":", 1)
@@ -35,6 +35,9 @@ def front_matter(path):
         if v.startswith("[") and v.endswith("]"):
             v = [x.strip().strip('"').strip("'") for x in v[1:-1].split(",") if x.strip()]
         data[k.strip()] = v
+    missing = [k for k in REQUIRED if k not in data]
+    if missing:
+        raise SystemExit(f"{path.relative_to(ROOT)}: front matter is missing {', '.join(missing)}")
     return data
 
 
@@ -61,6 +64,7 @@ def collect(roadmap):
             weeks.append({"phase": p, "week": w, "entries": entries, "status": status,
                           "span": w["last"] - w["first"] + 1})
     return weeks
+
 
 def collect_extra():
     """Entries under extra-practice/<set>/: practice outside the roadmap, listed in the CHANGELOG."""
@@ -94,7 +98,6 @@ def collect_extra():
     return sets
 
 
-
 def week_label(w):
     return f"Week {w['first']}" if w["first"] == w["last"] else f"Weeks {w['first']}–{w['last']}"
 
@@ -107,35 +110,56 @@ def link(path, from_dir=""):
     return quote(rel)
 
 
+def plural(n, one, many=None):
+    return f"{n} {one if n == 1 else many or one + 's'}"
+
+
+def technique_links(ids):
+    links = [f"[{t}](https://attack.mitre.org/techniques/{t.replace('.', '/')}/)" for t in ids[:MAX_TECHNIQUES]]
+    if len(ids) > MAX_TECHNIQUES:
+        links.append(f"+{len(ids) - MAX_TECHNIQUES} more")
+    return ", ".join(links) or "None"
+
+
 def build_readme_block(roadmap, weeks):
     total = roadmap["total_weeks"]
     done = sum(x["span"] for x in weeks if x["status"] == "complete")
-    started = sum(x["span"] for x in weeks if x["status"] == "started")
-    n_entries = sum(len(x["entries"]) for x in weeks)
-    pct = round(100 * done / total) if total else 0
+    active = [x for x in weeks if x["entries"]]
+    entries = [e for x in weeks for e in x["entries"]]
+    notes = sum(e["type"] == "learn" for e in entries)
+
     def shield(label, msg, colour):
         esc = lambda s: quote(s.replace("-", "--").replace("_", "__"), safe="")
         return f"https://img.shields.io/badge/{esc(label)}-{esc(msg)}-{colour}"
-    badge = shield("roadmap", f"{done}/{total} weeks ({pct}%)", "2ea44f")
-    badge2 = shield("in progress", f"{started} weeks", "dbab09")
-    out = [f"![Roadmap progress]({badge}) ![In progress]({badge2})", "",
-           f"**{n_entries} entries** across the roadmap. ✅ complete (notes + hands-on) · 🟡 started · ⬜ not started", "",
-           "| Phase | Weeks | Progress | Entries |", "|---|---|---|---|"]
+
+    out = [f"![Entries]({shield('entries', str(len(entries)), '2ea44f')}) "
+           f"![Weeks with entries]({shield('weeks with entries', f'{len(active)} of {total}', 'dbab09')})", "",
+           f"**{plural(len(entries), 'entry', 'entries')} so far:** {plural(notes, 'set', 'sets')} of notes and "
+           f"{plural(len(entries) - notes, 'hands-on lab')}.", ""]
+    for x in active:
+        n = sum(e["type"] == "learn" for e in x["entries"])
+        k = len(x["entries"]) - n
+        parts = ([plural(n, "set", "sets") + " of notes"] if n else []) + ([plural(k, "lab")] if k else [])
+        title = x["week"]["title"][0].upper() + x["week"]["title"][1:]
+        out.append(f"- **{week_label(x['week'])}** ({title}): {' and '.join(parts)}")
+    status = f"{plural(done, 'week')} complete so far." if done else "No week is complete yet."
+    out += ["", f"A week counts as complete once it has both notes and a separate lab. {status}", "",
+            "| Phase | Weeks | Progress | Entries |", "|---|---|---|---|"]
     for p in roadmap["phases"]:
         pw = [x for x in weeks if x["phase"] is p]
-        span = sum(x["span"] for x in pw)
-        pdone = sum(x["span"] for x in pw if x["status"] == "complete")
         pent = sum(len(x["entries"]) for x in pw)
         rng = f"{pw[0]['week']['first']}–{pw[-1]['week']['last']}"
         bar = "".join(ICON[x["status"]] for x in pw)
-        out.append(f"| [{p['number']}. {p['title']}]({quote(p['folder'])}/) | {rng} | {bar} {pdone}/{span} | {pent} |")
-    recent = list(reversed([e | {"wk": x} for x in weeks for e in x["entries"]]))[:8]
-    if recent:
-        out += ["", "### Latest entries", "", "| Entry | Type | Week | ATT&CK |", "|---|---|---|---|"]
-        for e in recent:
-            att = ", ".join(f"[{t}](https://attack.mitre.org/techniques/{t.replace('.', '/')}/)" for t in e["attack"]) or "—"
-            out.append(f"| [{e['title']}]({link(e['path'])}) | {'Notes' if e['type']=='learn' else 'Lab'} | {week_label(e['wk']['week'])} | {att} |")
-    out += ["", "Full history: [CHANGELOG.md](CHANGELOG.md)"]
+        out.append(f"| [{p['number']}. {p['title']}]({quote(p['folder'])}/) | {rng} | {bar} | {pent} |")
+    out += ["", "✅ complete · 🟡 started · ⬜ not started"]
+    listed = list(reversed([e | {"wk": x} for x in weeks for e in x["entries"]]))
+    if listed:
+        out += ["", "### Entries, furthest along the roadmap first", "",
+                "| Entry | Type | Week | ATT&CK |", "|---|---|---|---|"]
+        for e in listed[:8]:
+            kind = "Notes" if e["type"] == "learn" else "Lab"
+            out.append(f"| [{e['title']}]({link(e['path'])}) | {kind} | {week_label(e['wk']['week'])} | {technique_links(e['attack'])} |")
+    out += ["", "Every entry, including extra practice: [CHANGELOG.md](CHANGELOG.md)"]
     return "\n".join(out)
 
 
@@ -148,10 +172,10 @@ def build_phase_readme(p, weeks):
     out += ["| Week | Topic | Status | Entries |", "|---|---|---|---|"]
     for x in pw:
         w = x["week"]
-        ents = "<br>".join(f"[{'📘' if e['type']=='learn' else '🧪'} {e['title']}]({link(e['path'], p['folder'])})" for e in x["entries"]) or "—"
+        ents = "<br>".join(f"[{'📘' if e['type']=='learn' else '🧪'} {e['title']}]({link(e['path'], p['folder'])})" for e in x["entries"]) or "None yet"
         topic = ("🔄 Checkpoint: " if w["checkpoint"] else "") + w["title"]
         out.append(f"| {week_label(w)} | {topic} | {ICON[x['status']]} | {ents} |")
-    out += ["", "📘 learning notes · 🧪 hands-on lab", "", "[← Back to the overview](../README.md)"]
+    out += ["", "✅ complete · 🟡 started · ⬜ not started", "", "📘 learning notes · 🧪 hands-on lab", "", "[← Back to the overview](../README.md)"]
     return "\n".join(out) + "\n"
 
 
