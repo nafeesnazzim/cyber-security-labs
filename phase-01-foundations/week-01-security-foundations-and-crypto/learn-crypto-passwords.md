@@ -1,20 +1,27 @@
 ---
 title: "Passwords: storage, cracking and breach checks"
+type: notes
+section: "Phase 1, Week 1"
+source: Self-study
 attack: [T1110, T1110.001, T1110.003, T1110.004, T1003.001, T1003.003, T1003.008, T1550.002]
 tools: [CyberChef, CrackStation, Have I Been Pwned range API]
+tags: [cryptography, passwords, salting, bcrypt, argon2]
 ---
 
 # Passwords: storage, cracking and breach checks
 
 ## Objective
+
 Explain why passwords need special storage, use salt, slow hashing and pepper correctly, describe how passwords are cracked offline and attacked online, apply current NIST and NCSC guidance, check a password against breach data without revealing it, and recognise password attacks in Windows and AWS logs.
 
 All three labs ran in a browser: CyberChef, the CrackStation web hash cracker and the Have I Been Pwned (HIBP) range API. No VMs, no cloud accounts and no real user data were involved; every password and hash below is a throwaway test value.
 
 ## Why it matters: the LinkedIn breach
+
 About 6.5 million LinkedIn password hashes were posted on a forum. They were unsalted SHA-1, so identical passwords shared a hash and a large share were cracked within days using lists of common passwords. Later, about 117 million email and password pairs from the same break-in surfaced for sale, and password reuse spread the damage to other companies.
 
 ## Concepts
+
 Passwords must be **checkable but not readable**, and storage has to assume the database will be stolen.
 
 | Storage | What goes wrong |
@@ -86,6 +93,7 @@ Passwords must be **checkable but not readable**, and storage has to assume the 
    ![The remaining characters found in the ee8d8 range, count 7007939](images/crypto-passwords/18.png)
 
 ## What I found
+
 - Encrypting passwords is worse than slow hashing, because whoever gets the key decrypts every password.
 - A salt makes each user's hash unique so look-up tables fail, and it is stored next to the hash because it is not secret.
 - bcrypt gives a different output on every run (random salt) and every output still verifies.
@@ -99,9 +107,11 @@ Passwords must be **checkable but not readable**, and storage has to assume the 
 - The bcrypt prefix in current CyberChef is `$2b$` (the current bcrypt version), not `$2a$`.
 
 ## Mistakes and corrections
+
 - **Salt and spraying.** I listed "look-ups, spray" as what a salt defeats when comparing salt and pepper. Salt defeats precomputed look-up tables and stops identical passwords sharing a hash. It does nothing against password spraying, which is an online attack on the login form or API and never touches the stored hash. Spraying is countered with MFA, throttling and lockout tuning, and blocklists.
 
 ## Detection
+
 - **Spraying and brute force (T1110.003, T1110.001):** Security 4625 (Sub Status `0xC000006A` wrong password, `0xC0000064` no such user, `0xC0000234` locked out), 4771 and 4740. Spraying is one source, many accounts, a few failures each; brute force is one account with many failures.
 - **AWS console (T1110):** CloudTrail `ConsoleLogin` with `responseElements.ConsoleLogin = "Failure"`, grouped by source IP and distinct users.
 - **The real finding:** a success from the same source after a run of failures.
@@ -109,4 +119,5 @@ Passwords must be **checkable but not readable**, and storage has to assume the 
 - **Stolen hashes:** LSASS access (Sysmon 10, T1003.001), NTDS.dit copies (T1003.003), unusual `/etc/shadow` reads (T1003.008), and NTLM network logons from unusual sources (4624, T1550.002).
 
 ## Tools used
+
 CyberChef (SHA-2, MD5, SHA-1, NT Hash, Bcrypt, Bcrypt compare, Argon2, From Base64), CrackStation web hash cracker, HIBP Pwned Passwords range API in a browser.

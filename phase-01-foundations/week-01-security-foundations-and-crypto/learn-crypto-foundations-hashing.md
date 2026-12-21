@@ -1,17 +1,23 @@
 ---
 title: "Crypto foundations: decoding payloads, hashing and HMAC in CyberChef"
+type: notes
+section: "Phase 1, Week 1"
+source: Self-study
 attack: [T1027, T1059.001, T1140, T1105, T1685.002]
 tools: [CyberChef, PowerShell]
+tags: [cryptography, encoding, hashing, hmac, obfuscation]
 ---
 
 # Crypto foundations: decoding payloads, hashing and HMAC in CyberChef
 
 ## Objective
+
 Tell encoding, encryption and hashing apart on sight; peel back layers of attacker obfuscation; explain what a hash guarantees and why MD5 and SHA-1 are retired; use hashes the way a SOC does; and show why a plain hash cannot stop an attacker but an HMAC can.
 
 Everything below was done in CyberChef in a browser, plus Windows PowerShell 5.1 on my own laptop for two cross-checks. No VMs or cloud accounts were involved.
 
 ## Why it matters: the Flame malware
+
 Flame was espionage malware that spread inside networks by posing as Windows Update, carrying a Microsoft signature that Windows trusted. Its authors built two certificates with the same MD5 fingerprint, so Microsoft's signature on a harmless certificate also validated a code-signing one. No encryption was broken: a broken hash was enough to fake trust.
 
 ## Concepts
@@ -110,6 +116,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
    ![HMAC-SHA256 with the real key over the forged message gives a different tag](images/crypto-foundations-hashing/25.png)
 
 ## What I found
+
 - A `-enc JABjAGwA…` PowerShell argument is Base64 of UTF-16LE text. It is encoding, not encryption.
 - A hash on a compromised download server proves nothing: the attacker swaps the file and its hash together.
 - HMAC cannot give non-repudiation, because both sides hold the same key and either could have produced the tag.
@@ -118,14 +125,17 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 - When a decode fails, check the input first: one missing character broke the whole result.
 
 ## Mistakes and corrections
+
 - **Hash length.** I identified a 64-character hex string as MD5. That is wrong: 64 hex characters is 256 bits, so SHA-256. MD5 is 32 characters and SHA-1 is 40. Length narrows the candidates but does not prove the algorithm (the 32-character example above could be MD5 or an NT hash, among others).
 - **Corrupted input.** My first XOR brute-force run failed because my pasted hex was one character short. The tool was not wrong; the input was.
 
 ## Detection
+
 - **Encoded PowerShell (T1027, T1059.001):** Security 4688 with command-line logging, Sysmon 1, and PowerShell 4104, which shows the decoded script. Look for `-enc`, `-ec`, `-e`, `EncodedCommand` and `FromBase64String`, especially with Office or `wmiprvse.exe` as the parent.
 - **certutil abuse (T1140, T1105):** `certutil -decode` or `-urlcache -f`.
 - **Hash IOCs:** sweep the `Hashes` field of Sysmon 1. A miss proves little; widen with imphash, fuzzy hashes and behaviour.
 - **Cloud log tampering (T1685.002):** CloudTrail `StopLogging`, `DeleteTrail`, or `UpdateTrail` disabling log file validation.
 
 ## Tools used
+
 CyberChef (browser), Windows PowerShell 5.1 (`Get-FileHash`, .NET `Convert` and `Encoding`).
