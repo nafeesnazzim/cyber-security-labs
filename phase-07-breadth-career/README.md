@@ -6,12 +6,14 @@
 
 | Week | Topic | Status | Entries |
 |---|---|---|---|
-| Week 33 | Container & Kubernetes security | ⬜ | — |
-| Week 34 | Azure overview (breadth for the UK market) | ⬜ | — |
-| Week 35 | AI & LLM security (optional) | ⬜ | — |
-| Week 36 | Portfolio & personal brand | ⬜ | — |
-| Week 37 | CV, LinkedIn & interview prep | ⬜ | — |
-| Week 38 | 🔄 Checkpoint: capstone & skills audit | ⬜ | — |
+| Week 33 | Container & Kubernetes security | ⬜ | None yet |
+| Week 34 | Azure overview (breadth for the UK market) | ⬜ | None yet |
+| Week 35 | AI & LLM security (optional) | ⬜ | None yet |
+| Week 36 | Portfolio & personal brand | ⬜ | None yet |
+| Week 37 | CV, LinkedIn & interview prep | ⬜ | None yet |
+| Week 38 | 🔄 Checkpoint: capstone & skills audit | ⬜ | None yet |
+
+✅ complete · 🟡 started · ⬜ not started
 
 📘 learning notes · 🧪 hands-on lab
 
