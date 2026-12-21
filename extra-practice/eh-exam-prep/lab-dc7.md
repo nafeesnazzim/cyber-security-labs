@@ -1,16 +1,23 @@
 ---
 title: "DC-7: Drupal Drush Shell to Root via a www-data-Writable Cron Script"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1593.003, T1552.001, T1078, T1098, T1505.003, T1059.004, T1053.003]
 tools: [netdiscover, Nmap, GitHub, SSH, Drush, netcat, msfvenom]
+tags: [vulnhub, boot2root, drupal, osint, credential-reuse, cron, privilege-escalation]
 ---
 
 # DC-7: Drupal Drush Shell to Root via a www-data-Writable Cron Script
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 7" boot2root VM, on an isolated VirtualBox host-only network
-against my own Kali attack box. The box's own hint: brute forcing won't work — "think outside the
-box, way outside the box."
+Fully compromise DC-7 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box says that brute forcing probably won't work and that you have to think "outside" the box.
+
+## Environment
+
+- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
+- Target: DC-7 (VulnHub), 192.168.56.119, mapped to `dc7` in `/etc/hosts`
 
 ## What I did
 
@@ -99,6 +106,19 @@ box, way outside the box."
 ![listener for the cron-triggered callback, appended command firing as root](images/dc7/26.png)
 ![root shell confirmed, flag file read](images/dc7/27.png)
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Reconnaissance | [T1593.003 Search Open Websites/Domains: Code Repositories](https://attack.mitre.org/techniques/T1593/003/) | Credentials found in a public GitHub repository |
+| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Plain-text password in `config.php` |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | SSH login with the leaked credentials |
+| Privilege Escalation | [T1098 Account Manipulation](https://attack.mitre.org/techniques/T1098/) | Drupal `admin` password reset with Drush |
+| Persistence | [T1505.003 Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | PHP reverse shell stored in a Drupal page |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Shells as `www-data` and root |
+| Privilege Escalation | [T1053.003 Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/003/) | Root cron job running a script that `www-data` could change |
+
 ## Detection
 
 - **Leaked credentials:** the target can't log this. Secret scanning on the code repository, or a pre-commit hook, catches it before it is published.
@@ -139,6 +159,18 @@ level: high
 
 The rule depends on the user, not on the program that wrote the file. `/opt/scripts/` is specific to this box, so replace it with wherever your own cron scripts live. My change appended to an existing file, and some sensors only log new files, so this needs telemetry that records changes, such as an auditd watch or file-integrity monitoring.
 
+## Fix/remediation
+
+- Remove credentials from the repository and change them. Deleting the file isn't enough, because the old version stays in the Git history.
+- Use a different password for each system, and SSH keys instead of passwords.
+- Limit who can run Drush and who can read `settings.php`.
+- Block module uploads through the web interface in production, and don't install PHP Filter.
+- Make `backups.sh` owned by root and writable only by root (`chown root:root`, `chmod 755`), and check every other script that root's cron jobs run.
+
 ## Tools used
 
 netdiscover, Nmap, a browser (GitHub and drupal.org), SSH, Drush, the pentestmonkey `php-reverse-shell.php`, netcat and msfvenom.
+
+---
+
+[← DC-6](lab-dc6.md) · [All EH practical exam prep labs](README.md) · [DC-8 →](lab-dc8.md)

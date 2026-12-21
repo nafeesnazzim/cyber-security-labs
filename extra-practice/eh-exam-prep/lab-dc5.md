@@ -1,15 +1,23 @@
 ---
 title: "DC-5: LFI to RCE via nginx Log Poisoning, Root through GNU Screen 4.5.0"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1190, T1059.004, T1105, T1068, T1574.006]
 tools: [netdiscover, Nmap, curl, netcat, SearchSploit, Python http.server]
+tags: [vulnhub, boot2root, lfi, log-poisoning, suid, privilege-escalation]
 ---
 
 # DC-5: LFI to RCE via nginx Log Poisoning, Root through GNU Screen 4.5.0
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 5" boot2root VM, on an isolated VirtualBox host-only network
-against my own Kali attack box. One flag, root required.
+Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box has one flag and needs root.
+
+## Environment
+
+- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
+- Target: DC-5 (VulnHub), 192.168.56.117, mapped to `dc-5` in `/etc/hosts`
 
 ## What I did
 
@@ -109,6 +117,17 @@ against my own Kali attack box. One flag, root required.
 
 - **Error log first, access log second.** My first attempts at log poisoning went through the nginx error log and didn't give me a shell. What worked was the access log, with the PHP code in the User-Agent header. The access log records the User-Agent of every request, so it is the simpler target.
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | LFI in `thankyou.php`, turned into code execution through the access log |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Reverse shell as `www-data` |
+| Command and Control | [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | Exploit script downloaded from Kali with `wget` |
+| Privilege Escalation | [T1068 Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/) | GNU Screen 4.5.0 local root flaw (CVE-2017-5618) |
+| Execution | [T1574.006 Hijack Execution Flow: Dynamic Linker Hijacking](https://attack.mitre.org/techniques/T1574/006/) | Malicious library loaded through `/etc/ld.so.preload` |
+
 ## Detection
 
 - **File inclusion:** requests to `thankyou.php` with a `file` parameter that contains an absolute path (`/etc/`, `/var/log/`) or `../`. A contact confirmation page has no reason to accept a file path.
@@ -140,6 +159,17 @@ falsepositives:
 level: high
 ```
 
+## Fix/remediation
+
+- Remove the `file` parameter, or map a short list of allowed names to files on the server. Never pass user input to `include`.
+- Don't let the PHP process read the web server's logs, and set `open_basedir` to limit which paths PHP can open.
+- Remove the SUID copy of Screen, and update Screen to 4.5.1 or later.
+- Audit SUID files regularly and monitor `/etc/ld.so.preload` for changes.
+
 ## Tools used
 
 netdiscover, Nmap, curl, raw requests through netcat, rlwrap, SearchSploit, Python's built-in HTTP server and the public GNU Screen 4.5.0 exploit (EDB-41154).
+
+---
+
+[← DC-4](lab-dc4.md) · [All EH practical exam prep labs](README.md) · [DC-6 →](lab-dc6.md)

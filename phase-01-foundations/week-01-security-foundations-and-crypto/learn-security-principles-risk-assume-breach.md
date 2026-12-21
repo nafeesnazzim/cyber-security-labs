@@ -1,12 +1,17 @@
 ---
 title: "Security principles, risk and the assume-breach mindset"
+type: notes
+section: "Phase 1, Week 1"
+source: Self-study
 attack: [T1552.005, T1078.004, T1530]
 tools: []
+tags: [cia-triad, risk, stride, cvss, defence-in-depth]
 ---
 
 # Security principles, risk and the assume-breach mindset
 
 ## Objective
+
 Build the vocabulary and mental models that every later week relies on: the CIA triad, identity and access, risk maths, threat modelling with STRIDE, vulnerability scoring, defence in depth and the assume-breach view of defence. I tied each idea to a real breach and to its AWS equivalent.
 
 ## Why it matters: five breaches
@@ -142,6 +147,7 @@ The Cyber Kill Chain gives the shape of an attack. For Equifax:
 Logs lose their value if clocks are wrong or not synchronised, or if an attacker can change them, so use synchronised time and immutable storage.
 
 ## What I did
+
 I worked through seven short written exercises, A to G.
 
 ### Lab A: personal risk register
@@ -222,11 +228,13 @@ The app's role needs four actions and nothing else:
 It should never have `s3:*`, and `*` should never appear as the resource.
 
 ## What I found
+
 - Every breach in the table maps to a property of the triad and to a missing basic control: patching, segmentation, least privilege, MFA or monitoring.
 - All three CVEs in Lab D were in KEV with very high EPSS scores, so those two signals didn't separate them. I put CVE-2021-44228 first on its CVSS score of 10.
 - Risk maths makes controls comparable. In Lab E, control B removed £6,000 of risk a year but cost £12,000.
 
 ## Mistakes and corrections
+
 - **Availability.** I wrote that availability means "only the right people have access at the right time". The "only the right people" part is confidentiality. Availability means that authorised people can reach the system when they need it. A public bucket is a confidentiality failure, even though everyone can reach it.
 - **MFA and Capital One.** I listed MFA as a missing control. It wouldn't have stopped this attack. Nobody logged in with a password: the attacker went through the misconfigured WAF to get temporary credentials for the server's IAM role, and used those. The controls that fit are a least-privilege role, protection of the instance metadata service (IMDSv2 blocks this kind of simple request) and an alert when a server's role credentials are used from somewhere else.
 - **SolarWinds.** I gave "double-check patches" as the mitigation. The malicious update came from the vendor and carried a valid signature, so checking it would have found nothing wrong. What helps is protecting the build process on the vendor's side and, on the customer's side, limiting what the software may reach and watching how it behaves.
@@ -235,6 +243,7 @@ It should never have `s3:*`, and `*` should never appear as the resource.
 - **Denial of service (Lab F).** DDoS protection deals with floods of traffic, not with one user filling the storage. Limits on file size, number of files and request rate fit this threat.
 
 ## Detection
+
 The Capital One attack path is the most useful one here for later cloud work, because each step leaves evidence in AWS:
 - **Role credentials taken from the metadata service ([T1552.005](https://attack.mitre.org/techniques/T1552/005/)):** requests to `169.254.169.254` that pass through a web application. The WAF or application logs may show them.
 - **Role credentials used elsewhere ([T1078.004](https://attack.mitre.org/techniques/T1078/004/)):** CloudTrail events for an EC2 instance role from an IP address outside your network. GuardDuty has a finding type for this, `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS`.
@@ -243,4 +252,5 @@ The Capital One attack path is the most useful one here for later cloud work, be
 I haven't tested any of this in an AWS account.
 
 ## Tools used
+
 None. These were written exercises, apart from looking up public CVE data for Lab D.

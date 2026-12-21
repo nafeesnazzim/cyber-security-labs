@@ -1,20 +1,27 @@
 ---
 title: "Symmetric encryption, randomness and AWS KMS"
+type: notes
+section: "Phase 1, Week 1"
+source: Self-study
 attack: [T1485, T1486, T1078.004, T1685.002]
 tools: [CyberChef]
+tags: [cryptography, aes, aws-kms, s3, cloudtrail]
 ---
 
 # Symmetric encryption, randomness and AWS KMS
 
 ## Objective
+
 Explain symmetric encryption and the AES modes; show why ECB leaks patterns and why authenticated encryption (AES-GCM) is the default; demonstrate blind ciphertext editing and nonce reuse; tell a safe random source from an unsafe one; describe the key lifecycle, `AKIA` versus `ASIA` keys, envelope encryption and S3 encryption; and hunt key destruction, bulk decryption and SSE-C ransomware in CloudTrail.
 
 The cryptography labs ran in CyberChef in a browser. The CloudTrail work was a log-reading exercise on six sample events. I had no AWS account for this, so nothing here ran against a real AWS environment.
 
 ## Why it matters: the Adobe breach
+
 About 153 million user records were stolen from Adobe. The passwords were *encrypted*, not hashed, all with one key, using 3DES in ECB mode. Identical passwords gave identical ciphertexts, and password hints sat next to them in plain text, so people could solve millions of passwords by lining up ciphertexts with hints without ever finding the key. The cipher was not broken; it was used wrongly.
 
 ## Concepts
+
 - **Symmetric encryption:** one shared key locks and unlocks. **AES** (128 or 256-bit keys, 16-byte blocks) is the standard; DES and 3DES are retired.
 
 | Mode | How it works | Verdict |
@@ -90,6 +97,7 @@ I classified six CloudTrail events from one night as normal, suspicious or criti
 All six verdicts were right. The response to event 2 is `CancelKeyDeletion` first, then investigate. Event 3 is data theft, and each `Decrypt` event's encryption context lists exactly which objects were exposed.
 
 ## What I found
+
 - ECB is unsafe because identical plaintext blocks give identical ciphertext blocks.
 - GCM output has no padding and is the same length as the message, while ECB added a full padding block.
 - A tampered GCM ciphertext is refused because the tag check fails; a one-character edit to CTR ciphertext changed an amount nine-fold with no error at all.
@@ -99,10 +107,12 @@ All six verdicts were right. The response to event 2 is `CancelKeyDeletion` firs
 - Tokens from Python's `random` can be predicted; use a CSPRNG.
 
 ## Mistakes and corrections
+
 - **Event 5 misread.** I described it as "copying objects several times from unknown customer keys". That is wrong. The objects are copied onto *themselves* and re-encrypted *with* an attacker-supplied key (SSE-C). AWS keeps no copy of that key, so the owner cannot decrypt. This is SSE-C ransomware, the Codefinger pattern.
 - **I missed the chain.** I classified the events one by one without linking them. Events 4, 3, 2 and 5 are all the same identity (`user/dev-temp`) within about 15 minutes: a leaked long-term key, a bulk read (theft), a key deletion (destruction) and SSE-C re-encryption (extortion). One identity in one sequence is the finding; any single event alone is ambiguous, so correlate by identity and time.
 
 ## Detection
+
 - **Key destruction and lock-out (T1485, T1486):** CloudTrail `kms.amazonaws.com` events `ScheduleKeyDeletion` (especially with a 7-day window), `DisableKey`, `PutKeyPolicy` and `DeleteImportedKeyMaterial`.
 
   ```sql
@@ -121,4 +131,5 @@ All six verdicts were right. The response to event 2 is `CancelKeyDeletion` firs
 The query above is illustrative: I did not run it against a real CloudTrail dataset.
 
 ## Tools used
+
 CyberChef (AES Encrypt and Decrypt in ECB, GCM and CTR modes, From Hex, XOR) in a browser. The CloudTrail work was a log-reading exercise.

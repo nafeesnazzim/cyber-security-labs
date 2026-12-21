@@ -1,16 +1,23 @@
 ---
 title: "DC-3: Joomla SQLi to Root via eBPF double-fdput"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1595.002, T1595.003, T1190, T1110.002, T1078, T1505.003, T1059.004, T1105, T1068]
 tools: [Nmap, Gobuster, JoomScan, sqlmap, netcat, gcc]
+tags: [vulnhub, boot2root, joomla, sql-injection, web-shell, kernel-exploit]
 ---
 
 # DC-3: Joomla SQLi to Root via eBPF double-fdput
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 3" boot2root VM, running on an isolated VirtualBox
-host-only network against my own Kali attack box. One flag, root required, no other hints given
-by the box.
+Fully compromise DC-3 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box has one flag, needs root, and gives no other hints.
+
+## Environment
+
+- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
+- Target: DC-3 (VulnHub), 192.168.56.115, mapped to `dc-3` in `/etc/hosts`
 
 ## What I did
 
@@ -129,6 +136,21 @@ The chain runs from an SQL injection that needs no login to root, and each later
 - **Invalid sqlmap option.** I typed `--password,username --dump`, which isn't a valid sqlmap option. Naming columns is done with `-C`, for example `-D joomladb -T '#__users' -C username,password --dump`.
 - **Trusting one scanner.** JoomScan said the Joomla core wasn't vulnerable, but the version it reported is affected by a public CVE. The version number matters more than the verdict.
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | Nmap host sweep and service scan |
+| Reconnaissance | [T1595.002 Active Scanning: Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | JoomScan against the website |
+| Reconnaissance | [T1595.003 Active Scanning: Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003/) | Gobuster directory enumeration with a wordlist |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | SQL injection in Joomla `com_fields` (CVE-2017-8917) |
+| Credential Access | [T1110.002 Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002/) | bcrypt hash looked up in a public cracking service |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Joomla admin login with the recovered password |
+| Persistence | [T1505.003 Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | PHP reverse shell saved through the template editor |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Shell as `www-data` |
+| Command and Control | [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | Exploit archive downloaded to the target |
+| Privilege Escalation | [T1068 Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/) | eBPF double-`fdput()` kernel exploit (CVE-2016-4557) |
+
 ## Detection
 
 This chain leaves a trail at most stages:
@@ -186,6 +208,18 @@ level: high
 
 The rule names `dash` and the two netcat variants because `/bin/sh` and `nc` are usually links to them on Debian and Ubuntu, and a process event normally records the real binary.
 
+## Fix/remediation
+
+- Update Joomla. CVE-2017-8917 was fixed in 3.7.1.
+- Enforce strong, unique administrator passwords with multi-factor authentication, and check new passwords against a breached-password list.
+- Restrict `/administrator` by network or VPN, and make template files read-only for the web server account so that the editor can't write PHP.
+- Keep the kernel patched, and don't leave compilers such as `gcc` on production web servers.
+- Turn off directory listing in Apache.
+
 ## Tools used
 
 Nmap, Gobuster, JoomScan, sqlmap, a public hash-lookup service, the pentestmonkey `php-reverse-shell.php`, netcat, gcc and the public eBPF double-`fdput()` exploit (EDB-39772).
+
+---
+
+[← DC-2](lab-dc2.md) · [All EH practical exam prep labs](README.md) · [DC-4 →](lab-dc4.md)

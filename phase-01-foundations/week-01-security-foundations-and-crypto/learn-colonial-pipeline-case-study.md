@@ -1,23 +1,26 @@
 ---
 title: "Colonial Pipeline case study: identity, dwell time and recovery order"
+type: notes
+section: "Phase 1, Week 1"
+source: Self-study
 attack: [T1078, T1133, T1567]
 tools: []
+tags: [case-study, ransomware, identity, incident-response, risk]
 ---
 
 # Colonial Pipeline case study: identity, dwell time and recovery order
 
 ## Objective
+
 Use one real incident to tie the week's security principles together: the CIA triad as a set of trade-offs, asset, threat, vulnerability and risk, the four steps of an access decision, quantitative risk, and why threat hunting starts from "assume breach". This builds on [Security principles, risk and the assume-breach mindset](learn-security-principles-risk-assume-breach.md).
 
-## The incident
+## Why it matters: the incident
+
 Colonial Pipeline moves about 45% of the fuel used on the US East Coast through roughly 8,850 km of pipe. The ransomware group DarkSide got in through a legacy VPN account that was no longer used but had never been disabled. It was protected only by a password that had appeared in a leaked credential dump, with no multi-factor authentication. The attackers logged in, spent more than a week inside, stole about 100 GB and then encrypted the company's IT systems.
 
 The ransomware never touched the pipeline's operational technology (OT). Colonial shut the whole pipeline down itself because it could no longer trust its systems or its billing. It paid 75 bitcoin (about USD 4.4 million), relied mostly on its own backups because the decryptor was slow, and restarted several days later; the FBI later recovered about 63.7 bitcoin. The attack led to emergency TSA security directives for pipelines and Executive Order 14028.
 
-## What I did
-There was no hands-on lab here. I mapped the incident onto the week's frameworks and reasoned through four decisions about it (recovery order, where to look first, which layers should have stopped it, and how to put a number on the risk), then triaged three log lines in a stacking exercise.
-
-## Concepts I took from it
+## Concepts
 
 ### The CIA triad is a set of trade-offs
 - **Confidentiality** was lost when data was stolen; **availability** was lost when files were encrypted.
@@ -65,7 +68,12 @@ Least privilege, need-to-know, separation of duties and privileged access manage
 ### Hunting versus detection
 Detection engineers write rules for known-bad patterns. Threat hunters run human-led, hypothesis-driven searches for what the rules miss (hypothesis, data, search, finding, improvement). Hunts need a baseline of normal. **Stacking** (least frequency of occurrence) surfaces rare activity across many hosts. The **Pyramid of Pain** ranks indicators from hashes and IPs (easy for an attacker to change) up to TTPs (hard to change), so durable detections target behaviour rather than artefacts alone. A hunt that finds nothing still proves visibility and exposes gaps.
 
+## What I did
+
+There was no hands-on lab here. I mapped the incident onto the week's frameworks and reasoned through four decisions about it (recovery order, where to look first, which layers should have stopped it, and how to put a number on the risk), then triaged three log lines in a stacking exercise.
+
 ## What I found
+
 - **Shut down or keep running?** I chose to shut the pipeline down, which matches what Colonial did.
 - **Recovery order.** I had to correct my first answer (see below).
 - **Stacking triage.** From a set of suspicious lines I correctly picked `rclone`, `vssadmin` and `PsExec` as the three to escalate, and correctly suspected that PsExec can look like ordinary admin work. It is told apart by the account, source and target hosts, time, change tickets and what happened next on the same hosts.
@@ -83,6 +91,7 @@ Detection engineers write rules for known-bad patterns. Threat hunters run human
 **Triage order and what rclone is.** I put `rclone` first. The better order is `vssadmin` first, because shadow-copy deletion (`vssadmin delete shadows /all /quiet`) is the last step before encryption and can still be prevented; then `rclone`, because the data has probably already left and the exfiltration must be scoped; then `PsExec`, to map lateral movement. I also described `rclone` as data manipulation. It is a file copy and sync tool, so here it indicates exfiltration to cloud storage (a confidentiality loss, T1567), not tampering.
 
 ## Detection
+
 Stolen-credential access shows up in authentication logs, not traffic logs.
 - **Dormant account suddenly active:** alert on logins from accounts with no recent history, logins without MFA, unusual source addresses or anonymisers, and logins outside normal hours. In AWS the equivalent is a CloudTrail `ConsoleLogin` event with `MFAUsed` set to `No` from an inactive identity.
 - **Dormant-account hunt:** compare recent successful logins against the previous months and list accounts with no earlier activity.
@@ -90,4 +99,5 @@ Stolen-credential access shows up in authentication logs, not traffic logs.
 - **Stacking:** count process executions across hosts and look at the rare ones.
 
 ## Tools used
+
 None. This was a case-study and reasoning exercise with no hands-on lab.

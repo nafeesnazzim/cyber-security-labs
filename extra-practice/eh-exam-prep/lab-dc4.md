@@ -1,15 +1,23 @@
 ---
 title: "DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1110.001, T1190, T1059.004, T1078, T1552.001, T1548.003]
 tools: [netdiscover, Nmap, Burp Suite, Hydra, netcat, SSH]
+tags: [vulnhub, boot2root, command-injection, password-guessing, sudo, privilege-escalation]
 ---
 
 # DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 4" boot2root VM, on an isolated VirtualBox host-only network
-against my own Kali attack box. One flag, root required.
+Fully compromise DC-4 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box has one flag and needs root.
+
+## Environment
+
+- Attacker: Kali Linux on the VirtualBox host-only network
+- Target: DC-4 (VulnHub), 192.168.56.116, mapped to `dc-4` in `/etc/hosts`
 
 ## What I did
 
@@ -88,6 +96,18 @@ Several separate, avoidable weaknesses stacked on top of each other:
 ![writing a root-equivalent user into /etc/passwd via teehee, then su-ing to it](images/dc4/18.png)
 ![root shell confirmed, flag read](images/dc4/19.png)
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Credential Access | [T1110.001 Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | Wordlists tried against the web login (Burp Intruder) and SSH (Hydra) |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | Command injection through the `radio` parameter |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Shell as `www-data` through the injected command |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Logins as `admin`, `jim` and `charles` with recovered passwords |
+| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Password in a mail file in `/var/mail` |
+| Privilege Escalation | [T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) | NOPASSWD `sudo` rule for `teehee` |
+
 ## Detection
 
 - **Password attack on the login form:** many `POST` requests to `login.php` from one source with the same username and different passwords. Here every response was a `302`, so status codes alone don't separate success from failure. Use the application's own login log or the response size.
@@ -159,6 +179,18 @@ level: high
 
 The filter uses full paths so that a renamed copy in another folder doesn't pass. `teehee` appends to a file that already exists, and some sensors only log new files, so the second rule needs telemetry that records changes, such as an auditd watch on `/etc/passwd` or file-integrity monitoring.
 
+## Fix/remediation
+
+- Validate `radio` on the server against the three allowed values, and don't build shell commands from user input.
+- Add lockout or throttling and stronger passwords for the admin login, and MFA if possible.
+- Use SSH keys instead of passwords, and limit repeated attempts (for example with fail2ban).
+- Never send passwords by email. Give a colleague delegated access instead.
+- Remove the `teehee` rule from sudoers. Any `sudo` rule for a tool that writes to a path the user chooses is effectively full root.
+
 ## Tools used
 
 netdiscover, Nmap, Burp Suite (Intruder and Repeater), a Python reverse shell, netcat, Hydra and SSH.
+
+---
+
+[← DC-3](lab-dc3.md) · [All EH practical exam prep labs](README.md) · [DC-5 →](lab-dc5.md)
