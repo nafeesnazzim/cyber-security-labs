@@ -1,6 +1,6 @@
 ---
 title: "Wireshark Display Filters That Matter: Hosts, HTTP, DNS, TCP Flags and Frame Ranges"
-attack: [T1105, T1021.002, T1071.001]
+attack: [T1105, T1071.001, T1071.002, T1187]
 tools: [wireshark]
 ---
 
@@ -12,7 +12,7 @@ Build a short, reusable cheat-sheet of display filters and prove each one agains
 
 ## What I did
 
-I grouped the filters by what they answer, wrote them down, then ran every one against the capture and screenshotted the result.
+I grouped the filters by what they answer, wrote them down, then ran them against the capture and took a screenshot of each result. The one exception is `icmp`, which I listed but have no result for.
 
 | Group | Filter |
 |---|---|
@@ -30,13 +30,13 @@ The hostnames and addresses in the host group came from reading the capture firs
 All times are 2023-03-07, capture clock.
 
 - **The victim workstation is 172.16.1.137** (`DESKTOP-3GJL3PV`). It is in 9,829 of the 9,936 packets (98.9 %). The domain controller is 172.16.1.16 (`PCAPWORKSHOP-DC`, domain `pcapworkshop.net`), 1,651 packets.
-- **Direct download of archives over plain HTTP:** from 62.173.149.243 (`free.ds`) the workstation fetched `/stilak32.rar`, `/stilak64.rar` at 07:37:19 and `/cook32.rar`, `/cook64.rar` at 07:38:18, each answered `200 OK (application/x-rar-compressed)`.
-- **Earlier download:** `GET /mise/Cliente.zip` from `unapromo.com` at 07:31:56, answered `200 OK (application/zip)` in the next frame.
+- **Direct download of archives over plain HTTP:** from 62.173.149.243 (`free.ds`) the workstation fetched `/stilak32.rar` (07:37:19), `/stilak64.rar` (07:37:20), `/cook32.rar` (07:38:18) and `/cook64.rar` (07:38:20), each answered `200 OK (application/x-rar-compressed)`.
+- **Earlier download:** `GET /mise/Cliente.zip` from `unapromo.com` at 07:31:56, answered `200 OK (application/zip)` within half a second.
 - **SMB to a public address, 29 seconds later:** at 07:32:25 the workstation opened TCP 445 to **46.8.19.32** (a public IP, not the domain controller). The session did an NTLMSSP exchange, then tree-connected `\\46.8.19.32\IPC$` and `\\46.8.19.32\mise`. Authentication used `PCAPWORKSHOP\DESKTOP-3GJL3PV$` first, then the domain user `PCAPWORKSHOP\sherita.kolb`. Later in the same conversation there are repeated Create/Close requests for `server.exe`, and a Create Request for `server.dbg`.
-- **`/drew/` beaconing pattern:** 60 packets match `http.request.uri contains "/drew/"`. Each request is a GET (or POST) to a long random-looking path under `/drew/`, sent to a different hostname or address each time. From about 07:40 to 08:02 the requests arrive roughly once a minute, each answered `200 OK`.
+- **`/drew/` beaconing pattern:** 60 packets match `http.request.uri contains "/drew/"`, counting requests and their responses. Each request is a GET (or POST) to a long random-looking path under `/drew/`, sent to a rotating set of hostnames and addresses. From about 07:40 to 08:02 the requests arrive roughly once a minute, each answered `200 OK`.
 - **Three POSTs** (07:37:31, 07:37:38, 07:38:31) went to the same host (`avigroup2.unassigned.planethost...`); the first POST was retransmitted three times and drew duplicate ACKs.
-- **DNS:** 52 packets involve `pcapworkshop`, 20 are `wpad` lookups that all came back "No such name" (SOA from the DC), and 46 involve `microsoft` (Windows telemetry and update names). The `wpad` failures are normal Windows proxy auto-discovery noise, so they are baseline rather than malicious.
-- **TCP flags:** 173 SYN+ACK packets; 108 reset packets (a burst against Google, Akamai and Microsoft hosts at 07:32:05, shortly after the 07:31:56 download, then resets to and from the DC on ports 88, 135, 389 and 445); 34 retransmissions. Connections to **193.233.175.18** never completed: three separate attempts (07:50:27, 07:51:32, 08:03:56), each a SYN, two retransmitted SYNs, then a RST/ACK from the target. That is 12 packets in total.
+- **DNS:** 52 packets involve `pcapworkshop`, 20 are `wpad` packets (10 lookups, all answered "No such name" by the DC), and 46 involve `microsoft` (Windows telemetry and update names). The `wpad` failures are normal Windows proxy auto-discovery noise, so they are baseline rather than malicious.
+- **TCP flags:** 173 SYN+ACK packets; 108 reset packets (a burst against Google, Akamai and Microsoft hosts at 07:32:05, shortly after the 07:31:56 download, then resets to and from the DC on ports 88, 135, 389 and 445); 34 retransmissions. Connections to **193.233.175.18** never completed: three separate attempts (07:50:27, 07:51:32, 08:03:56), each a SYN, two retransmitted SYNs, then a RST/ACK from the target. That is 12 packets in total. The first two fall exactly in the gap in the one-minute `/drew/` requests (between 07:49:27 and 07:52:56) and the third comes one minute after the last one, so this address looks like another server in the same rotation that was down.
 - **Large frames:** 3,531 packets (35.5 %) are longer than 1,000 bytes; the first rows are TLS Application Data from `www.google.com`, so size alone is not suspicious here.
 - **Domain traffic:** 614 packets on ports 88 or 389 are normal Kerberos and LDAP between the workstation and the DC (LDAP bind and search for the machine's own computer object).
 - **ARP:** 105 ARP packets, 54 of them requests; ordinary "who has 172.16.1.1 / .16 / .137" traffic between the workstation, DC and gateway.
@@ -116,15 +116,15 @@ What a hunter would take from this capture:
 - **Outbound SMB (445) to a public address** is almost never legitimate from a workstation. Log sources: firewall egress logs, Zeek `conn.log`, or Sysmon event 3 (network connection) on the source host. In this capture it follows a file download by under 30 seconds.
 - **Archives and executables fetched over plain HTTP** (`.rar`, `.zip`, `.exe`) from an IP-addressed or low-reputation host. Proxy or Zeek `http.log`: `uri` ending in `.rar` or `.zip` with a `resp_mime_types` of an archive type, and a host that is a bare domain with no prior history.
 - **Periodic requests to many different hosts under one URI prefix** (`/drew/` here) with a roughly constant interval. Hunt for this by grouping proxy logs on the first path segment and counting distinct destinations per source.
-- **Unanswered SYNs** to a single external IP, repeated over time (193.233.175.18). Baseline noise, but worth listing as dead infrastructure the host keeps trying.
+- **Refused connections** to one external IP, repeated on the same rhythm as the beacon (193.233.175.18). A failed connection still reveals infrastructure, so add the address to the list of indicators.
 
-Syntax-checked only, not run against real logs:
+Example Sigma rule. The syntax has been checked with `sigma check`, but I haven't tested it against real logs.
 
 ```yaml
 title: Outbound SMB Connection From Internal Host to Public IP Address
 id: 8e2a4c10-7d35-4b6f-a1c9-03f5d6b82e47
 status: experimental
-description: A host opens TCP 445 to an address outside RFC 1918 space, which is rare for legitimate workstation traffic.
+description: A host opens TCP 445 to an address outside private address space, which is rarely legitimate for a workstation and can hand NTLM credentials to the remote server.
 logsource:
     product: zeek
     service: conn
@@ -137,16 +137,22 @@ detection:
             - 10.0.0.0/8
             - 172.16.0.0/12
             - 192.168.0.0/16
+            - 169.254.0.0/16
+            - 127.0.0.0/8
+            - fc00::/7
+            - fe80::/10
     condition: selection and not filter_internal
 falsepositives:
     - Cloud file shares reached over SMB-over-internet (rare, normally blocked)
 level: high
 tags:
-    - attack.lateral_movement
-    - attack.t1021.002
+    - attack.command-and-control
+    - attack.t1071.002
+    - attack.credential-access
+    - attack.t1187
 ```
 
-ATT&CK, mapped from the traffic visible in the screenshots (my own mapping): [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) for the HTTP archive downloads, [T1021.002 SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002/) for the `IPC$` and `mise` tree connects, and [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) for the periodic `/drew/` requests.
+ATT&CK, mapped from the traffic visible in the screenshots (my own mapping): [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) for the HTTP archive downloads, [T1071.002 File Transfer Protocols](https://attack.mitre.org/techniques/T1071/002/) for SMB to a server outside the network, [T1187 Forced Authentication](https://attack.mitre.org/techniques/T1187/) for the NTLM exchange that sent the user's credentials there, and [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) for the periodic `/drew/` requests. The SMB share is on an attacker's server rather than another machine in the network, so it isn't lateral movement.
 
 ## Tools used
 

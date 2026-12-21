@@ -68,7 +68,7 @@ A port scan like the one these counts suggest leaves three signatures a defender
 - **Many RSTs from the target** (closed ports answer with RST) against very few SYN+ACKs (open ports).
 - **Tx much greater than Rx for the scanner**, and the reverse for the target.
 
-Log sources: Zeek `conn.log` (`conn_state` of `REJ` or `S0`), firewall deny logs, or flow records. Wireshark filters to confirm: `tcp.flags.syn == 1 && tcp.flags.ack == 0` and `tcp.flags.reset == 1 && tcp.flags.ack == 1`, then Statistics > Conversations > TCP for one source with many different ports. Syntax-checked only, not run against real logs:
+Log sources: Zeek `conn.log` (`conn_state` of `REJ` or `S0`), firewall deny logs, or flow records. Wireshark filters to confirm: `tcp.flags.syn == 1 && tcp.flags.ack == 0` and `tcp.flags.reset == 1 && tcp.flags.ack == 1`, then Statistics > Conversations > TCP for one source with many different ports. Example Sigma rules. The syntax has been checked with `sigma check`, but I haven't tested them against real logs.
 
 ```yaml
 title: Many Rejected Connections to Distinct Ports From One Source

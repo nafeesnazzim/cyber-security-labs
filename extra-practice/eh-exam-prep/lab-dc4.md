@@ -1,10 +1,10 @@
 ---
-title: "VulnHub DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary"
-attack: [T1595.001, T1190, T1110.002, T1078, T1552.001, T1548.003]
-tools: [arp-scan, nmap, burp suite, hydra, ssh]
+title: "DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary"
+attack: [T1595.001, T1110.001, T1190, T1059.004, T1078, T1552.001, T1548.003]
+tools: [netdiscover, Nmap, Burp Suite, Hydra, netcat, SSH]
 ---
 
-# VulnHub DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary
+# DC-4: Brute-Forced SSH to Root via a NOPASSWD teehee Binary
 
 ## Objective
 
@@ -13,68 +13,50 @@ against my own Kali attack box. One flag, root required.
 
 ## What I did
 
-1. Host discovery and a full scan:
+1. Found the target with a netdiscover ARP scan, then ran a service scan (`-A` covers Nmap's 1,000 most common ports):
    ```
-   arp-scan -l
    nmap -A 192.168.56.116
    ```
-   Two ports open: 22/tcp (OpenSSH 7.4p1 Debian) and 80/tcp (nginx 1.15.10), hostname confirmed as
-   `dc-4` via `http-title: System Tools`.
+   Two ports were open: 22 (OpenSSH 7.4p1, Debian) and 80 (nginx 1.15.10, page title "System Tools").
 
-2. Added `192.168.56.116 dc-4` to `/etc/hosts`. The site is a plain "Admin Information Systems
-   Login" form (username/password) with no other content exposed.
+2. Added `192.168.56.116 dc-4` to `/etc/hosts`. The site is a plain "Admin Information Systems Login" form with nothing else exposed.
 
-3. Captured a login attempt in Burp and ran it through Intruder, cycling a password wordlist
-   against the `password` parameter with `username=admin`. One payload — `happy` — returned a
-   `302` with a different response length (718 bytes vs. the uniform 557-byte failure responses),
-   confirming `admin:happy`.
+3. Captured a login attempt in Burp Suite and ran it through Intruder, trying a password wordlist against `username=admin`. Every response was a `302`, but the one for `happy` was 718 bytes long while the failures were all 557 bytes. Its body said "You are currently logged in", which confirmed `admin:happy`.
 
-4. Logged in as `admin`. The app is a "System Tools" panel offering three fixed radio-button
-   actions — **List Files**, **Disk Usage**, **Disk Free** — each posting a `radio` parameter to
-   `command.php` and returning the shell output of a hard-coded command (e.g. `ls -l`).
+4. Logged in as `admin`. The "System Tools" page has a **Command** link with three fixed choices: **List Files**, **Disk Usage** and **Disk Free**. Each one sends a `radio` parameter to `command.php`, which runs the matching command (such as `ls -l`) and shows the output.
 
-5. The `radio` parameter is not validated server-side: Burp's Repeater confirmed that replacing
-   its value with `cat+/etc/passwd` executed directly, returning the full passwd file (users
-   `charles`, `jim`, `sam` alongside the standard system accounts).
+5. The server doesn't validate `radio`. In Burp Repeater, changing its value to `cat+/etc/passwd` returned the whole file, including three ordinary users: `charles`, `jim` and `sam`.
 
-6. Escalated the command-injection to an interactive shell by chaining a `nc` reverse shell behind
-   `cat /etc/passwd` using a shell operator — `radio=cat+/etc/passwd;python+-c+'import socket,...` —
-   which connected back to a `nc -nvlp 4242` listener as `www-data`.
+6. Replaced the value with a Python one-liner that opens a socket back to my machine on port 4242 and starts `/bin/sh`. That gave me a shell as `www-data`.
 
-7. With a shell as `www-data`, a dictionary attack (`hydra -L users -P old-passwords.bak
-   192.168.56.116 ssh`, where `users` held the three account names from `/etc/passwd`) found a
-   valid SSH credential for `jim` in under four minutes.
+7. Ran a password attack against SSH with the three usernames and a password list called `old-passwords.bak`:
+   ```
+   hydra -L users -P old-passwords.bak <target> ssh
+   ```
+   It found a valid password for `jim` within four minutes.
 
-8. SSH'd in directly as `jim`. His home directory held a `backups/` folder and a `mbox` file; the
-   mbox contained an internal "handover" email from a colleague, **Charles**, giving Charles's own
-   account password in plain text as a courtesy before going on leave.
+8. Logged in over SSH as `jim`. His home directory held a `backups/` folder, a script called `test.sh` and a `mbox` file with only a test message from root. The useful mail was in `/var/mail/jim`: a holiday message from **Charles** with his own account password in plain text.
 
-9. `su charles` with that password, then `sudo -l` showed `charles` could run exactly one command
-   as root with no password: `/usr/bin/teehee`. `teehee` is GNU coreutils' `tee`-alike (writes
-   stdin to a file while also echoing it) — running it as root with `sudo` means anything piped
-   into it gets written as root, anywhere on disk.
+9. Ran `su charles` with that password. `sudo -l` showed that `charles` can run one command as root without a password: `/usr/bin/teehee`. It behaves like `tee`: it writes whatever it is given to a file and also prints it. Run through `sudo`, it can write to any file on the system as root.
 
-10. Appended a new root-equivalent user by writing straight to `/etc/passwd`:
+10. Added a new user with root's user ID by appending a line to `/etc/passwd`:
     ```
     echo "xtx::0:0:root:/root:/bin/bash" | sudo teehee -a /etc/passwd
     su xtx
     ```
-    No password was needed for `xtx` since the passwd entry left the password field empty.
+    `xtx` needed no password because the password field in that line is empty.
 
-11. Confirmed root: `whoami` → `root`, then `cd /root && cat flag.txt` — the box's own
-    congratulations banner, no `flag{}`-style token to capture.
+11. Confirmed root with `whoami`, then read `/root/flag.txt`, the box's own congratulations message.
 
 ## What I found
 
-A chain of three separate, avoidable weaknesses stacked on top of each other:
+Several separate, avoidable weaknesses stacked on top of each other:
 
-- The admin login had no account lockout, so the credential was reachable by a straight Burp
-  Intruder password sweep.
-- The "System Tools" panel passed an unsanitised `radio` parameter straight to a shell command —
-  textbook OS command injection, with no input validation at all.
-- A `sudo` rule let a low-privilege user run `teehee` as root with no restriction on the target
-  file, turning an otherwise-harmless coreutils tool into an arbitrary-file-write-as-root
-  primitive — one line is enough to add a root account.
+- The admin login had a common password and no lockout, so Burp Intruder could simply try a list.
+- The "System Tools" page passed the `radio` parameter straight to a shell command. This is OS command injection, with no input validation at all.
+- SSH accepted repeated password guesses, and `jim` used a password from an old list.
+- A colleague's password had been sent in plain text by email.
+- A `sudo` rule let `charles` run `teehee` as root on any file. One appended line in `/etc/passwd` is enough to create a root account.
 
 ## How I found it
 
@@ -108,48 +90,75 @@ A chain of three separate, avoidable weaknesses stacked on top of each other:
 
 ## Detection
 
-- **Password-sweep against the login form:** a burst of `POST` requests to the same login
-  endpoint from one source IP with a constant username and varying passwords, each returning a
-  uniform failure response until one differs in length/status — classic brute-force signature for
-  a web application firewall or log-based alert on login-failure rate per source IP.
-- **OS command injection via `radio`:** the `command.php` endpoint should only ever see one of
-  three fixed values; any request where `radio` contains shell metacharacters (`;`, `|`, `` ` ``,
-  `$(`) or a command name it never expects (`cat`, `nc`, `python`) is unambiguous and trivial to
-  signature at the WAF layer.
-- **Reverse shell spawn:** `www-data` spawning `python`/`nc`/`/bin/sh` as a child process — the
-  same high-fidelity process-tree signal as any other web-shell compromise.
-- **Lateral movement via SSH brute force:** repeated SSH auth failures for multiple usernames from
-  one source in a short window (`sshd` auth log / `fail2ban` territory).
-- **`teehee` privilege escalation:** any `sudo` invocation of `teehee` writing to `/etc/passwd`,
-  `/etc/shadow`, or a sudoers file is definitionally malicious — there's no legitimate reason to
-  `tee` into those paths as root from an interactive session. Auditd watching writes to
-  `/etc/passwd` by non-standard parent processes catches this directly.
+- **Password attack on the login form:** many `POST` requests to `login.php` from one source with the same username and different passwords. Here every response was a `302`, so status codes alone don't separate success from failure. Use the application's own login log or the response size.
+- **Command injection through `radio`:** `command.php` should only ever see three fixed values. Any other value, especially one with shell metacharacters (`;`, `|`, backticks, `$(`) or `python`, `nc` or `cat`, is a clear signal. It travels in the POST body, so this needs a WAF or application logging.
+- **Reverse shell:** `www-data` starting `python`, `nc` or `/bin/sh`.
+- **SSH password attack:** repeated failures for several usernames from one source in the `sshd` log, followed by a success.
+- **`teehee` escalation:** `sudo` running any command with `/etc/passwd`, `/etc/shadow` or `/etc/sudoers` as an argument.
 
-A minimal Sigma rule for the `/etc/passwd` tamper:
+Two example Sigma rules. The first looks at the `sudo` command and the second at the file write. The syntax of both has been checked with `sigma check`, but I haven't tested them against real logs.
 
 ```yaml
-title: Write to etc-passwd via a Non-Standard Process
+title: Sudo Command With an Account File as an Argument
+id: f3443f69-bd30-4f10-a4d9-443e06b52492
 status: experimental
-description: Detects a process other than standard account-management tools writing to
-    /etc/passwd, consistent with a sudo-rule privilege escalation.
+description: Detects a command started by sudo that names an account or sudoers file, as in abuse of a sudo rule for tee or a similar file-writing tool.
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        ParentImage|endswith: '/sudo'
+        CommandLine|contains:
+            - '/etc/passwd'
+            - '/etc/shadow'
+            - '/etc/sudoers'
+    filter_main_read_only:
+        Image|endswith:
+            - '/cat'
+            - '/grep'
+            - '/ls'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Administrators who edit these files with sudo
+    - Configuration management or backup jobs
+level: medium
+```
+
+```yaml
+title: Write to the Passwd File by an Unexpected Process
+id: dbbf2225-8c20-4884-93d3-423b535c3ad3
+status: experimental
+description: Detects a process other than the standard account tools writing to /etc/passwd.
+tags:
+    - attack.privilege-escalation
+    - attack.t1548.003
 logsource:
     category: file_event
     product: linux
 detection:
     selection:
         TargetFilename: '/etc/passwd'
-    filter:
-        Image|endswith:
-            - '/useradd'
-            - '/usermod'
-            - '/passwd'
-            - '/vipw'
-    condition: selection and not filter
+    filter_main_account_tools:
+        Image:
+            - '/usr/sbin/useradd'
+            - '/usr/sbin/usermod'
+            - '/usr/sbin/userdel'
+            - '/usr/sbin/vipw'
+            - '/usr/bin/chfn'
+            - '/usr/bin/chsh'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Configuration management tools (Ansible, Puppet) applying account changes
+    - Configuration management tools such as Ansible or Puppet
+    - Package installation scripts that add service accounts
 level: high
 ```
 
+The filter uses full paths so that a renamed copy in another folder doesn't pass. `teehee` appends to a file that already exists, and some sensors only log new files, so the second rule needs telemetry that records changes, such as an auditd watch on `/etc/passwd` or file-integrity monitoring.
+
 ## Tools used
 
-arp-scan, nmap, Burp Suite (Intruder and Repeater), a netcat reverse shell, hydra, ssh.
+netdiscover, Nmap, Burp Suite (Intruder and Repeater), a Python reverse shell, netcat, Hydra and SSH.
