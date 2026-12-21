@@ -1,6 +1,6 @@
 ---
 title: "Symmetric encryption, randomness and AWS KMS"
-attack: [T1485, T1486, T1078.004, T1562.008]
+attack: [T1485, T1486, T1078.004, T1685.002]
 tools: [CyberChef]
 ---
 
@@ -31,7 +31,7 @@ About 153 million user records were stolen from Adobe. The passwords were *encry
 - **Key lifecycle:** generate, store, use, rotate, retire, destroy. Keys leak through code, Git history, logs and laptops (Uber had AWS keys in a private GitHub repository).
 - **`AKIA`** is a long-term IAM user key (a leak risk); **`ASIA`** is a temporary STS credential.
 - **KEK and DEK:** a key-encryption key protects data-encryption keys. Data exists in three states: at rest, in transit and in use. **Crypto-shredding** means destroying the key so the data is gone for good.
-- **S3 encryption options:** SSE-S3 (now the default), SSE-KMS (your key, audited), DSSE-KMS (two layers) and **SSE-C** (customer-provided key; AWS keeps no copy), which is now blocked by default.
+- **S3 encryption options:** SSE-S3 (now the default), SSE-KMS (your key, audited), DSSE-KMS (two layers) and **SSE-C** (customer-provided key; AWS keeps no copy), which is now disabled by default on new buckets.
 - **Envelope encryption:** the KMS key encrypts a data key and the data key encrypts the data; the KMS key never leaves KMS. Access needs the key policy plus IAM. The **encryption context** is logged with every call and records what was decrypted.
 - **KMS operations to know:** rotation (90 to 2,560 days, default 365); `ScheduleKeyDeletion` has a 7 to 30-day waiting period and `CancelKeyDeletion` reverses it.
 - **SSE-C ransomware (Codefinger):** stolen keys are used to re-encrypt S3 objects with an attacker-supplied SSE-C key; AWS holds no copy, so only the attacker can decrypt.
@@ -113,10 +113,10 @@ All six verdicts were right. The response to event 2 is `CancelKeyDeletion` firs
   ORDER BY eventtime DESC;
   ```
 
-- **Bulk decryption (data theft):** count `kms:Decrypt` per identity per hour against its baseline, or from a new network. The encryption context lists what was read.
+- **Bulk decryption (data theft):** count `kms:Decrypt` per identity per hour against its baseline, or from a new network. The encryption context shows what was read (with S3 Bucket Keys it names only the bucket, not each object).
 - **SSE-C ransomware (T1486):** S3 `CopyObject` or `PutObject` with the `x-amz-server-side-encryption-customer-algorithm` header, in bulk, from an identity that has never used SSE-C, often followed by lifecycle rules that delete objects. This needs **S3 data events** enabled.
 - **Leaked access keys (T1078.004):** an `AKIA` key from a new IP, country or ASN, or calling enumeration APIs such as `ListAccessKeys` and `GetCallerIdentity`.
-- **Blinding the trail (T1562.008):** `StopLogging`, `DeleteTrail`, or `PutEventSelectors` that drops KMS events.
+- **Blinding the trail (T1685.002):** `StopLogging`, `DeleteTrail`, or `PutEventSelectors` that drops KMS events.
 
 The query above is illustrative: I did not run it against a real CloudTrail dataset.
 

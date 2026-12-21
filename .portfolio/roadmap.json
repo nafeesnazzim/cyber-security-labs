@@ -6,7 +6,7 @@
    "number": 1,
    "title": "Foundations & the Defender's Baseline",
    "folder": "phase-01-foundations",
-   "cert_alignment": "consolidation ground that maps onto Security+'s General Security Concepts and ISC2 CC's Security Principles and Network Security domains — the \"what even is security\" and \"how does a network work\" baseline every later cloud and detection skill assumes.",
+   "cert_alignment": "consolidates the basics behind CompTIA Security+ (General Security Concepts) and ISC2 CC (Security Principles, and Networking and Cloud Security Concepts). Later cloud and detection work assumes this baseline.",
    "weeks": [
     {"first": 1, "last": 1, "title": "Security foundations & crypto, consolidated", "checkpoint": false, "folder": "week-01-security-foundations-and-crypto"},
     {"first": 2, "last": 2, "title": "Networking essentials & subnetting", "checkpoint": false, "folder": "week-02-networking-essentials-and-subnetting"},
@@ -20,7 +20,7 @@
    "number": 2,
    "title": "Scripting for Cloud Security",
    "folder": "phase-02-scripting",
-   "cert_alignment": "not a named cert domain, but the quiet enabler behind every cloud security role — the boto3 audit scripting here is exactly the automation AWS's own Security Specialty assumes you can do, and the PowerShell maps onto Windows log work in CySA+/Security+ Security Operations.",
+   "cert_alignment": "not a named exam domain, but it supports the rest: boto3 for auditing AWS accounts, and PowerShell for the Windows log work in the Security Operations domains of CompTIA CySA+ and Security+.",
    "weeks": [
     {"first": 7, "last": 7, "title": "Python, refreshed and security-flavoured", "checkpoint": false, "folder": "week-07-python-refreshed-security-flavoured"},
     {"first": 8, "last": 8, "title": "Talking to APIs with Python", "checkpoint": false, "folder": "week-08-talking-to-apis-with-python"},
@@ -33,7 +33,7 @@
    "number": 3,
    "title": "AWS Core & Secure Configuration",
    "folder": "phase-03-aws-core",
-   "cert_alignment": "maps directly onto AWS Certified Cloud Practitioner (CLF-C02) and the IAM, Infrastructure Security and Data Protection domains of AWS Certified Security – Specialty (SCS-C02) — IAM being the single largest Specialty domain, which is why this phase over-invests there.",
+   "cert_alignment": "maps onto AWS Certified Cloud Practitioner (CLF-C02) and the Identity and Access Management, Infrastructure Security and Data Protection domains of AWS Certified Security - Specialty (SCS-C03). IAM is the largest Specialty domain (20% of scored content), which is why it gets a week of its own.",
    "weeks": [
     {"first": 12, "last": 12, "title": "AWS foundations & the shared responsibility model", "checkpoint": false, "folder": "week-12-aws-foundations-and-shared-responsibility"},
     {"first": 13, "last": 13, "title": "IAM in depth", "checkpoint": false, "folder": "week-13-iam-in-depth"},
@@ -86,7 +86,7 @@
    "number": 7,
    "title": "Breadth & Career",
    "folder": "phase-07-breadth-career",
-   "cert_alignment": "container and Kubernetes security and the AI/LLM week track additions that multiple cert bodies made in 2026; the career weeks are not examined anywhere but are where the portfolio turns into a job.",
+   "cert_alignment": "the AI week reflects the 2026 updates to CompTIA Security+ and CySA+ and to ISC2 CC, which all added AI topics. Container security and the career weeks aren't tied to one exam.",
    "weeks": [
     {"first": 33, "last": 33, "title": "Container & Kubernetes security", "checkpoint": false, "folder": "week-33-container-and-kubernetes-security"},
     {"first": 34, "last": 34, "title": "Azure overview (breadth for the UK market)", "checkpoint": false, "folder": "week-34-azure-overview"},

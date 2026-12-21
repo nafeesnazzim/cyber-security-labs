@@ -1,6 +1,6 @@
 ---
 title: "Crypto foundations: decoding payloads, hashing and HMAC in CyberChef"
-attack: [T1027, T1059.001, T1140, T1105, T1562.008]
+attack: [T1027, T1059.001, T1140, T1105, T1685.002]
 tools: [CyberChef, PowerShell]
 ---
 
@@ -20,7 +20,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 |---|---|---|---|
 | Key? | No | Yes | No |
 | Reversible? | By anyone | With the key | No |
-| Output size | Grows | Grows | Fixed |
+| Output size | Grows | Same or slightly larger | Fixed |
 | Security value | None | Confidentiality | Integrity (limited) |
 
 - **Two-question test:** reversible without a secret means encoding; fixed length means a hash; neither means ciphertext.
@@ -28,7 +28,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 - **Obfuscation tells:** Base64 of UTF-16LE text (`JAB` decodes to `$`, `SQBFAFgA` to `IEX`), `H4sI` is gzip, `TVqQ` is a Windows executable. Compression and one-byte XOR are reversible without any secret.
 - **Hash lengths in hex:** 32 characters is MD5 (or an NT hash), 40 is SHA-1, 64 is SHA-256.
 - **Hash properties:** deterministic, fixed length, one-way, avalanche (about half the output bits flip when one input bit changes), collision resistant. A hash fingerprints *bytes*, not meaning: a hidden newline changes it, renaming a file does not.
-- **Birthday bound:** finding some collision costs about 2^(n/2) tries, so modern hashes are 256 bits or more. MD5 and SHA-1 are broken for security use but still fine as file identifiers.
+- **Birthday bound:** finding some collision costs about 2^(n/2) tries, so modern hashes are 256 bits or more. MD5 and SHA-1 are broken for security use, although they are still common as file identifiers in threat intelligence.
 - **Integrity ladder:** a hash protects against accidents, an HMAC against attackers without the shared key, a digital signature adds non-repudiation. AWS SigV4 is HMAC-SHA256 underneath.
 
 ## What I did
@@ -114,7 +114,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 - A hash on a compromised download server proves nothing: the attacker swaps the file and its hash together.
 - HMAC cannot give non-repudiation, because both sides hold the same key and either could have produced the tag.
 - A hash IOC at the bottom of the Pyramid of Pain is easy to evade: one changed byte gives a new hash. No IOC hit means that exact file is absent; variants may still be present, which is why fuzzy hashes (ssdeep, TLSH, imphash) help.
-- CloudTrail `UpdateTrail` turning off log file validation is the most worrying event of those I considered, because it is defence evasion.
+- CloudTrail `UpdateTrail` turning off log file validation is the most worrying event of those I considered, because it weakens the evidence defenders rely on.
 - When a decode fails, check the input first: one missing character broke the whole result.
 
 ## Mistakes and corrections
@@ -125,7 +125,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 - **Encoded PowerShell (T1027, T1059.001):** Security 4688 with command-line logging, Sysmon 1, and PowerShell 4104, which shows the decoded script. Look for `-enc`, `-ec`, `-e`, `EncodedCommand` and `FromBase64String`, especially with Office or `wmiprvse.exe` as the parent.
 - **certutil abuse (T1140, T1105):** `certutil -decode` or `-urlcache -f`.
 - **Hash IOCs:** sweep the `Hashes` field of Sysmon 1. A miss proves little; widen with imphash, fuzzy hashes and behaviour.
-- **Cloud log tampering (T1562.008):** CloudTrail `StopLogging`, `DeleteTrail`, or `UpdateTrail` disabling log file validation.
+- **Cloud log tampering (T1685.002):** CloudTrail `StopLogging`, `DeleteTrail`, or `UpdateTrail` disabling log file validation.
 
 ## Tools used
 CyberChef (browser), Windows PowerShell 5.1 (`Get-FileHash`, .NET `Convert` and `Encoding`).

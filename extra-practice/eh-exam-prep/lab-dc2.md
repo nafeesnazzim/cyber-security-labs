@@ -1,7 +1,7 @@
 ---
 title: "DC-2: CeWL Wordlist to Root via WordPress Brute Force and Sudo Git Escape"
-attack: [T1595.002, T1046, T1110.001, T1078, T1059.004, T1548.003]
-tools: [Nmap, CeWL, WPScan, SSH, GTFOBins, vi, sudo, git]
+attack: [T1595.001, T1595.002, T1110.001, T1078, T1059.004, T1548.003]
+tools: [Nmap, CeWL, WPScan, SSH, vi, sudo, git]
 ---
 
 # DC-2: CeWL Wordlist to Root via WordPress Brute Force and Sudo Git Escape
@@ -12,40 +12,43 @@ Continuing from [DC-1](lab-dc1.md), compromise DC-2 (VulnHub) from host discover
 
 ## Environment
 
-- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
-- Target: DC-2 (VulnHub), 192.168.56.114 — discovered via `nmap -sn`, mapped to the hostname `dc-2` in `/etc/hosts` (the site's own links point at that hostname, so browsing by IP alone breaks navigation)
+- Attacker: Kali Linux, 192.168.56.102 on the VirtualBox host-only network. The first screenshot also shows a second adapter on VirtualBox's NAT network (10.0.2.15).
+- Target: DC-2 (VulnHub), 192.168.56.114, found with `nmap -sn` and mapped to the name `dc-2` in `/etc/hosts`. The site's own links point at that name, so browsing by IP address alone breaks navigation.
 
 ## What I did
 
 1. Confirmed my attacker IP with `ip a`: `eth1` on `192.168.56.102`.
-2. Swept the internal network for live hosts: `nmap -sn 192.168.56.0/24`, which turned up `192.168.56.114` as the target.
+2. Swept the host-only network for live hosts: `nmap -sn 192.168.56.0/24`, which turned up `192.168.56.114` as the target.
 3. Added `192.168.56.114 dc-2` to `/etc/hosts`.
 4. Scanned all ports and service versions: `nmap -sV -p- -T5 dc-2`. Two services: Apache 2.4.10 on port 80, and OpenSSH 6.7p1 on the non-standard port 7744.
-5. Port 80 served a WordPress site ("DC-2 — Just another WordPress site") with a public "Flag" page in the nav menu.
-6. The Flag page held **Flag 1**: a hint that the usual wordlists wouldn't work, to generate a custom one, and to log in as one user to find the next flag.
-7. Followed the hint and ran CeWL against the site to build a custom wordlist from its own page content: `cewl http://dc-2 | tee our_wordlist`.
-8. Enumerated WordPress users with WPScan (`wpscan --url http://dc-2 -e u`), which found three: `admin`, `jerry` (via the WP JSON API) and `tom` (via author-ID brute forcing).
-9. Saved the two non-default usernames to a file: `creds`.
-10. Ran a password attack over WordPress's XML-RPC endpoint with the found usernames and the CeWL wordlist: `wpscan --url http://dc-2 -U creds -P our_wordlist`. It found valid credentials for both `jerry` and `tom`.
-11. Logged into `/wp-admin` as `jerry` with the discovered password.
-12. Found **Flag 2** on an internal WordPress page: a hint that if WordPress itself can't be exploited further, there's another entry point — pointing at the SSH service found in the initial scan.
-13. SSH'd in as `tom` on port 7744, using the password WPScan had also validated for that account.
-14. Landed in a restricted shell (`rbash`). `ls -la` showed `flag3.txt` in the home directory, but running `cat` failed with "command not found" — the restricted shell strips `PATH`, so no external binaries resolve.
-15. Checked what commands were actually available: `ls -la /home/tom/usr/bin` listed symlinks for `less`, `ls`, `scp` and `vi`.
-16. `vi` is a documented restricted-shell escape (GTFOBins): opened it, ran `:set shell=/bin/sh`, then `:shell` to spawn an unrestricted shell.
-17. From that shell, rebuilt a normal `PATH` so ordinary commands like `cat` would resolve again.
-18. Read `flag3.txt`, which gave **Flag 3**: a riddle pointing at the `su` command and at Jerry chasing Tom.
-19. Switched to `jerry` with `su jerry`, using the same password already found via WPScan.
-20. Checked jerry's sudo rights: `sudo -l` showed `(root) NOPASSWD: /usr/bin/git` — jerry can run `git` as root with no password.
-21. `sudo git` is a documented GTFOBins privilege-escalation path: ran `sudo git -p help config`, which drops into a pager; from the pager, `!/bin/sh` spawns a shell. Confirmed root with `whoami`.
-22. Confirmed full privileges as root: `sudo -l` showed `(ALL : ALL) ALL`.
-23. Read the final flag: `cat /root/final-flag.txt`, which returned the VM's own congratulations message and creator credit.
+5. Port 80 served a WordPress site ("DC-2: Just another WordPress site") with a public "Flag" page in the menu.
+6. The Flag page held **Flag 1**: a hint that the usual wordlists wouldn't work, that I might need to "be cewl", and to log in as one user to find the next flag.
+7. Followed the hint and ran CeWL against the site to build a wordlist from its own page content: `cewl http://dc-2 | tee our_wordlist`.
+8. Enumerated WordPress users with WPScan: `wpscan --url http://dc-2 -e u`. It also identified WordPress 4.7.10 and an enabled XML-RPC endpoint.
+9. WPScan found three users: `admin`, `jerry` (through the WP JSON API) and `tom` (through author-ID enumeration).
+10. Saved the two non-default usernames to a file, `creds`.
+11. Ran a password attack with those usernames and the CeWL wordlist: `wpscan --url http://dc-2 -U creds -P our_wordlist`.
+12. It worked through XML-RPC and found valid passwords for both `jerry` and `tom`.
+13. Logged in to `/wp-admin` as `jerry` with the discovered password.
+14. Found **Flag 2** on an internal WordPress page: a hint that if WordPress can't be exploited there is another entry point, which matches the SSH service from the first scan.
+15. Logged in over SSH as `tom` on port 7744, using the password WPScan had found for that account.
+16. Landed in a restricted shell (`rbash`). `ls -la` showed `flag3.txt` in the home directory, but `cat` failed with "command not found" because `PATH` was limited to a small directory of allowed commands.
+17. Checked which commands were allowed: `ls -la /home/tom/usr/bin` listed links for `less`, `ls`, `scp` and `vi`.
+18. `vi` is a documented restricted-shell escape (GTFOBins): opened it, ran `:set shell=/bin/sh`, then `:shell` to start an unrestricted shell.
+19. From that shell, set a normal `PATH` so that ordinary commands such as `cat` would work again.
+20. Read `flag3.txt`, which gave **Flag 3**: a riddle that points at the `su` command and at Jerry.
+21. Switched to `jerry` with `su jerry`, using the same password WPScan had found.
+22. Checked jerry's sudo rights: `sudo -l` showed `(root) NOPASSWD: /usr/bin/git`, so jerry can run `git` as root without a password.
+23. `sudo git` is a documented GTFOBins privilege-escalation path. Ran `sudo git -p help config`, which opens a pager, and typed `!/bin/sh` in the pager to start a shell. Confirmed root with `whoami`.
+24. Confirmed full privileges as root: `sudo -l` showed `(ALL : ALL) ALL`.
+25. Read the final flag, `/root/final-flag.txt`, which returned the VM's congratulations message.
 
 ## What I found
 
-- A WordPress 4.7.10 install (flagged as outdated by WPScan) with no rate limiting on XML-RPC, so a dictionary attack against two known usernames succeeded even though a generic wordlist wouldn't have — the VM's own page content, harvested with CeWL, was enough to build one that did.
-- A restricted (`rbash`) SSH shell for `tom` that still allowed `vi` among its four permitted commands — `vi` can spawn an arbitrary shell, so the restriction was trivial to bypass.
-- A `sudoers` entry letting `jerry` run `/usr/bin/git` as root with `NOPASSWD` — `git`'s own pager can be escaped to a root shell, so this was equivalent to unrestricted root access.
+- WordPress 4.7.10 (flagged as insecure by WPScan) answered 450 XML-RPC login attempts in 23 seconds without any lockout, so a wordlist attack against two known usernames succeeded. A generic wordlist might not have worked, but one built from the site's own content did.
+- The WordPress passwords also worked for SSH and `su`, so one weak login gave access to the operating system.
+- The restricted SSH shell for `tom` still allowed `vi`, which can start any shell, so the restriction was easy to bypass.
+- A `sudoers` entry let `jerry` run `/usr/bin/git` as root without a password. Because `git` can open a pager that starts a shell, this was equivalent to unrestricted root access.
 
 ## How I found it
 
@@ -102,34 +105,45 @@ Continuing from [DC-1](lab-dc1.md), compromise DC-2 (VulnHub) from host discover
 
 ## Fix/remediation
 
-- Enforce account lockout or rate limiting on WordPress's XML-RPC endpoint (or disable it entirely if unused), and update WordPress past 4.7.10.
-- Never grant SSH access to a restricted shell that still allows an editor like `vi`, `vim` or `less` — nearly all of them have a documented shell-escape sequence (GTFOBins). A genuinely restricted shell needs a command set with no interactive or `!`-shell escape.
-- Remove the `NOPASSWD: /usr/bin/git` sudoers entry, or wrap it in a narrow, non-interactive script instead of the raw binary — `git`'s pager and several subcommands can be escaped to a shell, so any `sudo git` grant is effectively `sudo ALL`.
-- Run a periodic sudoers audit against a known-good baseline and cross-reference new entries against GTFOBins before approving them.
+- Limit login attempts on WordPress's XML-RPC endpoint, or disable it if it isn't used, and update WordPress to a supported version.
+- Don't reuse one password for a web application and the operating system.
+- Don't allow an editor or pager such as `vi`, `vim` or `less` in a restricted shell. GTFOBins documents a shell escape for each of them. A restricted shell needs a command set with no way to start another program.
+- Remove the `NOPASSWD: /usr/bin/git` sudoers entry, or replace it with a narrow, non-interactive script. Several `git` features can start a shell, so any `sudo git` rule is effectively full root.
+- Review sudoers regularly against a known-good baseline and check new entries against GTFOBins before approving them.
 
 ## Tools used
 
-- Nmap, CeWL, WPScan, SSH, vi (GTFOBins shell escape), sudo/git (GTFOBins privilege escalation)
+Nmap, CeWL, WPScan, SSH, vi (GTFOBins shell escape), sudo and git (GTFOBins privilege escalation).
 
 ## MITRE ATT&CK mapping
 
-- [T1595.002](https://attack.mitre.org/techniques/T1595/002/) — Active Scanning: Vulnerability Scanning (WPScan)
-- [T1046](https://attack.mitre.org/techniques/T1046/) — Network Service Discovery (Nmap host/port scans)
-- [T1110.001](https://attack.mitre.org/techniques/T1110/001/) — Brute Force: Password Guessing (CeWL-built wordlist against WordPress XML-RPC)
-- [T1078](https://attack.mitre.org/techniques/T1078/) — Valid Accounts (reusing the found WordPress credentials to log into SSH)
-- [T1059.004](https://attack.mitre.org/techniques/T1059/004/) — Command and Scripting Interpreter: Unix Shell (restricted-shell escape via `vi`)
-- [T1548.003](https://attack.mitre.org/techniques/T1548/003/) — Abuse Elevation Control Mechanism: Sudo and Sudo Caching (`sudo git` pager escape to root)
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | Nmap host sweep and full port and version scan |
+| Reconnaissance | [T1595.002 Active Scanning: Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | WPScan against the WordPress site |
+| Credential Access | [T1110.001 Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | Site-specific wordlist tried against WordPress XML-RPC |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | WordPress passwords reused for SSH and `su` |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Restricted-shell escape through `vi` |
+| Privilege Escalation | [T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) | `sudo git` pager escape to root |
 
 ## Detection
 
-- **Web layer:** a burst of POST requests to `xmlrpc.php` from a single source in a short window is the classic WordPress XML-RPC brute-force signature — worth alerting on regardless of whether the wordlist is generic or site-specific.
-- **Host layer (shell escape):** a restricted-shell session (`rbash`) whose process tree shows an unrestricted `/bin/sh` or `/bin/bash` child of an interactive editor (`vi`, `vim`, `less`, `man`) is a strong signal — these programs have no legitimate reason to spawn a shell in a locked-down environment.
-- **Host layer (sudo escape):** `sudo` invoking `git` (or another non-security tool) that itself spawns a child shell is anomalous — `git` rarely forks an interactive shell during normal use.
-- Example Sigma rule (untested against real logs, syntax-checked only):
+- **Web layer:** a burst of POST requests to `xmlrpc.php` from one source in a short window is the classic WordPress XML-RPC password attack. Alert on it whether the wordlist is generic or site-specific.
+- **Host layer (restricted-shell escape):** an unrestricted shell started by an interactive editor or pager (`vi`, `vim`, `less`, `man`) inside a restricted account is a strong signal, because those accounts have no legitimate reason to do it.
+- **Host layer (sudo escape):** `sudo` running `git`, followed by a pager that starts a shell as root, is unusual in normal `git` use.
+
+Example Sigma rule. The syntax has been checked with `sigma check`, but I haven't tested it against real logs.
 
 ```yaml
-title: Restricted Shell Escape via Editor Pager
+title: Shell Spawned From a Text Editor or Pager on Linux
+id: dc0b08b7-f58f-4427-a0fa-e234330cbb09
 status: experimental
+description: Detects a shell started by an editor or pager, a common way out of a restricted shell or a sudo rule.
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.privilege-escalation
+    - attack.t1548.003
 logsource:
     category: process_creation
     product: linux
@@ -138,16 +152,21 @@ detection:
         ParentImage|endswith:
             - '/vi'
             - '/vim'
+            - '/vim.basic'
+            - '/vim.tiny'
             - '/less'
             - '/man'
         Image|endswith:
             - '/sh'
             - '/bash'
+            - '/dash'
     condition: selection
 falsepositives:
-    - A legitimate shell-out from an editor by an admin who knows what they're doing
-level: high
+    - Administrators who shell out of an editor or pager on purpose
+level: medium
 ```
+
+On Debian, `vi` is usually a link to `vim.tiny` or `vim.basic` and `/bin/sh` is a link to `dash`, so the rule lists the real binaries too. For accounts that should only ever have a restricted shell, I would raise the level to high.
 
 ## Next steps
 
