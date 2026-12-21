@@ -75,9 +75,9 @@ Fully compromise DC-9 (VulnHub), the last box in the series, from my own Kali ma
     ```
     Three logins worked: `joeyt`, `chandlerb` and `janitor`.
 
-11. Logged in as `janitor`. The home directory contained a hidden folder, `.secrets-for-putin`.
+11. Logged in as `janitor`. The home directory contained a hidden folder, `.secrets-for-putin`, with a file called `passwords-found-on-post-it-notes.txt`: a list of more passwords.
 
-12. Ran Hydra again with a fourth username and password. All four logins worked, and the new one was `fredf`. The password that worked for `fredf` isn't the one stored for him in `UserDetails`.
+12. Ran Hydra again with a password from that file and the username `fredf` added. All four logins worked, and the new one was `fredf`. His SSH password is different from the one stored for him in `UserDetails`, so the database alone wasn't enough.
 
 13. Logged in as `fredf`. `sudo -l` showed a NOPASSWD rule for a custom program:
     ```
@@ -106,9 +106,12 @@ This was the longest chain in the series, and no step needed a public CVE:
 - The admin area had an LFI, which exposed the list of accounts and the port-knocking sequence.
 - Port knocking hid SSH, but only for as long as the sequence stayed secret.
 - A second database held staff passwords in plain text, and several of them also worked for SSH.
+- Passwords copied into a text file in `janitor`'s home directory gave access to `fredf`'s account.
 - A `sudo` rule let `fredf` append any file to any other file as root, which has the same effect as the `teehee` rule on DC-4.
 
 ## How I found it
+
+> Screenshots 6, 7, 8, 9, 10, 12, 13 and 14 are missing and will be retaken when I rebuild the lab.
 
 ### Recon and SQL injection
 
@@ -132,43 +135,27 @@ This was the longest chain in the series, and no step needed a public CVE:
 
    ![The Search page](images/dc9/05.png)
 
-6. Burp Suite: `' or 1=1--` returning every staff record
+6. Burp Suite: `' or 1=1--` returning every staff record (screenshot to be retaken)
 
-   ![Burp Suite: ' or 1=1-- returning every staff record](images/dc9/06.png)
+7. Burp Suite: UNION query with six columns (screenshot to be retaken)
 
-7. Burp Suite: UNION query with six columns
+8. Listing the databases through the UNION query (screenshot to be retaken)
 
-   ![Burp Suite: UNION query with six columns](images/dc9/07.png)
-
-8. Listing the databases through the UNION query
-
-   ![Listing the databases through the UNION query](images/dc9/08.png)
-
-9. Tables in the `Staff` database: `StaffDetails` and `Users`
-
-   ![Tables in the Staff database: StaffDetails and Users](images/dc9/09.png)
+9. Tables in the `Staff` database: `StaffDetails` and `Users` (screenshot to be retaken)
 
 ### Credentials, file inclusion and port knocking
 
-10. `admin` and the MD5 hash from `Staff.Users`
-
-    ![admin and the MD5 hash from Staff.Users](images/dc9/10.png)
+10. `admin` and the MD5 hash from `Staff.Users` (screenshot to be retaken)
 
 11. CrackStation resolving the MD5 hash
 
     ![CrackStation resolving the MD5 hash](images/dc9/11.png)
 
-12. The `UserDetails` table in the `users` database
+12. The `UserDetails` table in the `users` database (screenshot to be retaken)
 
-    ![The UserDetails table in the users database](images/dc9/12.png)
+13. Columns of `UserDetails`, including `username` and `password` (screenshot to be retaken)
 
-13. Columns of `UserDetails`, including `username` and `password`
-
-    ![Columns of UserDetails, including username and password](images/dc9/13.png)
-
-14. Usernames and plain-text passwords from `UserDetails`
-
-    ![Usernames and plain-text passwords from UserDetails](images/dc9/14.png)
+14. Usernames and plain-text passwords from `UserDetails` (screenshot to be retaken)
 
 15. `/etc/passwd` read through `manage.php`
 
@@ -221,7 +208,7 @@ This was the longest chain in the series, and no step needed a public CVE:
 | Credential Access | [T1110.002 Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002/) | MD5 hash looked up on CrackStation |
 | Credential Access | [T1110.004 Brute Force: Credential Stuffing](https://attack.mitre.org/techniques/T1110/004/) | Username and password pairs from the database tried against SSH with Hydra |
 | Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Logins as `admin`, `janitor` and `fredf` |
-| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Knock sequence read from `/etc/knockd.conf` |
+| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Knock sequence in `/etc/knockd.conf`, and `fredf`'s password in a text file in `janitor`'s home directory |
 | Command and Control | [T1205.001 Traffic Signaling: Port Knocking](https://attack.mitre.org/techniques/T1205/001/) | Knock sequence sent to open SSH; here the knocking was the box's own access control |
 | Privilege Escalation | [T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) | NOPASSWD `sudo` rule for a file-append program |
 
@@ -241,6 +228,7 @@ The first Sigma rule in [DC-4](lab-dc4.md#detection) covers this step too, becau
 - Use parameterised queries for the staff search.
 - Store passwords with a salted, slow hash, never in plain text or MD5.
 - Remove the `file` parameter from `manage.php`, or map a short list of allowed names to files.
+- Don't keep passwords in text files. Use a password manager.
 - Protect SSH with keys and firewall rules, not only with port knocking, and don't reuse application passwords for system accounts.
 - Remove the `sudo` rule for the file-append program, or fix both paths inside the program so that the user can't choose them.
 
