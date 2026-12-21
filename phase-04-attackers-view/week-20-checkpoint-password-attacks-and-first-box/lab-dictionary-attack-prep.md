@@ -41,7 +41,7 @@ Understand how a web login responds to failed attempts, and how a ready-made pas
 
 ## What I found
 
-- **The error text doesn't reveal usernames.** Every failed attempt returned the same message, `Invalid Username or Password!`. An attacker can't use that text to build a list of valid accounts first.
+- **The error text doesn't reveal usernames.** Every failed attempt returned the same message, `Invalid username or password`. An attacker can't use that text to build a list of valid accounts first.
 - **Weak passwords are predictable.** The top of the wordlist is made of short, common passwords. A dictionary attack tries these first, which is far more efficient than trying every combination.
 - **Guessing by hand is the same attack, only slower.** Tools such as Hydra run the same loop much faster.
 
@@ -49,11 +49,11 @@ Understand how a web login responds to failed attempts, and how a ready-made pas
 
 1. The login page returns the same generic message for wrong credentials
 
-   ![Generic error message returned for incorrect credentials](https://github.com/user-attachments/assets/d89c03cc-042d-4fb6-a994-9e5178f7ae51)
+   ![Login page showing the message "Invalid username or password"](images/dictionary-attack-prep/1.png)
 
 2. The first 10 lines of `500-worst-passwords.txt`, read with `head`
 
-   ![First 10 lines of 500-worst-passwords.txt](https://github.com/user-attachments/assets/3e87cb6b-34bf-4723-827e-c2bd7230340a)
+   ![First 10 lines of 500-worst-passwords.txt, read with head](images/dictionary-attack-prep/2.png)
 
 ## Mistakes and corrections
 

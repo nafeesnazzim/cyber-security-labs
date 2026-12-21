@@ -68,33 +68,87 @@ Several separate, avoidable weaknesses stacked on top of each other:
 
 ## How I found it
 
-**Recon and the admin login**
+### Recon and the admin login
 
-![ARP scan of the host-only network](images/dc4/01.png)
-![nmap -A against 192.168.56.116 — SSH and nginx only](images/dc4/02.png)
-![/etc/hosts entry for dc-4](images/dc4/03.png)
-![the "Admin Information Systems Login" page](images/dc4/04.png)
-![Burp Intruder sweeping the password parameter — "happy" stands out at 718 bytes](images/dc4/05.png)
-![Burp Repeater confirming the admin:happy login request](images/dc4/06.png)
-![logged into the System Tools panel as admin](images/dc4/07.png)
+1. netdiscover ARP scan of the host-only network
 
-**Command injection and a shell as www-data**
+   ![netdiscover ARP scan of the host-only network](images/dc4/01.png)
 
-![the three fixed "Run Command" radio options](images/dc4/08.png)
-![Repeater: replacing radio with a raw command — /etc/passwd dumped](images/dc4/09.png)
-![chaining a netcat reverse shell onto the same injection point](images/dc4/10.png)
-![shell caught as www-data](images/dc4/11.png)
+2. `nmap -A` against 192.168.56.116: only SSH and nginx
 
-**Credential hopping to root**
+   ![nmap -A against 192.168.56.116: only SSH and nginx](images/dc4/02.png)
 
-![hydra finding a valid SSH login for jim](images/dc4/12.png)
-![SSH session as jim](images/dc4/13.png)
-![jim's home directory — backups/, mbox, test.sh](images/dc4/14.png)
-![jim's mbox — a self-addressed test message](images/dc4/15.png)
-![system mail for jim — Charles's handover email with his password](images/dc4/16.png)
-![su charles, then sudo -l — NOPASSWD on /usr/bin/teehee](images/dc4/17.png)
-![writing a root-equivalent user into /etc/passwd via teehee, then su-ing to it](images/dc4/18.png)
-![root shell confirmed, flag read](images/dc4/19.png)
+3. The `dc-4` entry in `/etc/hosts`
+
+   ![The dc-4 entry in /etc/hosts](images/dc4/03.png)
+
+4. The "Admin Information Systems Login" page
+
+   ![The "Admin Information Systems Login" page](images/dc4/04.png)
+
+5. Burp Intruder results: `happy` stands out at 718 bytes
+
+   ![Burp Intruder results: happy stands out at 718 bytes](images/dc4/05.png)
+
+6. The Intruder response for `happy`: "You are currently logged in"
+
+   ![The Intruder response for happy: "You are currently logged in"](images/dc4/06.png)
+
+7. System Tools page after logging in as `admin`
+
+   ![System Tools page after logging in as admin](images/dc4/07.png)
+
+### Command injection and a shell as www-data
+
+8. The three fixed "Run Command" choices, with the `ls -l` output
+
+   ![The three fixed "Run Command" choices, with the ls -l output](images/dc4/08.png)
+
+9. Burp Repeater: `radio` changed to `cat /etc/passwd`
+
+   ![Burp Repeater: radio changed to cat /etc/passwd](images/dc4/09.png)
+
+10. Burp Repeater: Python reverse shell in the `radio` parameter
+
+    ![Burp Repeater: Python reverse shell in the radio parameter](images/dc4/10.png)
+
+11. Shell as `www-data`
+
+    ![Shell as www-data](images/dc4/11.png)
+
+### From one account to the next, then root
+
+12. Hydra finding a valid SSH password for `jim`
+
+    ![Hydra finding a valid SSH password for jim](images/dc4/12.png)
+
+13. SSH session as `jim`
+
+    ![SSH session as jim](images/dc4/13.png)
+
+14. `jim`'s home directory: `backups`, `mbox` and `test.sh`
+
+    ![jim's home directory: backups, mbox and test.sh](images/dc4/14.png)
+
+15. `mbox`: a test message from root
+
+    ![mbox: a test message from root](images/dc4/15.png)
+
+16. `/var/mail/jim`: the message from Charles with his password
+
+    ![/var/mail/jim: the message from Charles with his password](images/dc4/16.png)
+
+17. `su charles`, then `sudo -l`: NOPASSWD for `/usr/bin/teehee`
+
+    ![su charles, then sudo -l: NOPASSWD for /usr/bin/teehee](images/dc4/17.png)
+
+18. Adding a root-level user to `/etc/passwd` with `teehee`
+
+    ![Adding a root-level user to /etc/passwd with teehee](images/dc4/18.png)
+
+19. Root shell and the flag
+
+    ![Root shell and the flag](images/dc4/19.png)
 
 ## MITRE ATT&CK mapping
 

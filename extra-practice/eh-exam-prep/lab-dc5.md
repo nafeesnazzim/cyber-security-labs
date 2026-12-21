@@ -80,38 +80,115 @@ Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ## How I found it
 
-**Recon and LFI**
+### Recon and file inclusion
 
-![ARP scan of the host-only network](images/dc5/01.png)
-![/etc/hosts entry for dc-5](images/dc5/02.png)
-![nmap -A against 192.168.56.117 — nginx and rpcbind only](images/dc5/03.png)
-![the DC-5 brochure homepage](images/dc5/04.png)
-![the Contact form](images/dc5/05.png)
-![thankyou.php echoing submitted fields back as GET parameters](images/dc5/06.png)
-![LFI confirmed — /etc/passwd read via the file parameter](images/dc5/07.png)
-![FAQ page footer leaking the nginx error log path](images/dc5/08.png)
-![raw TCP probe confirming a 404 baseline for the PHP payload request](images/dc5/09.png)
-![curl request poisoning the nginx error log with the thankyou.php endpoint](images/dc5/10.png)
+1. netdiscover ARP scan of the host-only network
 
-**Log poisoning to RCE and a shell**
+   ![netdiscover ARP scan of the host-only network](images/dc5/01.png)
 
-![probing the PHP-filter style request that will be logged](images/dc5/11.png)
-![viewing the nginx source via curl to confirm page structure](images/dc5/12.png)
-![raw-socket request poisoning the error log with a PHP web shell payload](images/dc5/13.png)
-![netcat listener ready for the reverse shell callback](images/dc5/14.png)
-![LFI including the poisoned log, confirming the embedded PHP renders](images/dc5/15.png)
-![curl request poisoning the log with the reverse-shell command this time](images/dc5/16.png)
-![shell caught as www-data](images/dc5/17.png)
+2. The `dc-5` entry in `/etc/hosts`
 
-**Privilege escalation to root**
+   ![The dc-5 entry in /etc/hosts](images/dc5/02.png)
 
-![TERM fix, sudo unavailable, find turning up /bin/screen-4.5.0 SUID root](images/dc5/18.png)
-![searchsploit — GNU Screen 4.5.0 local privilege escalation (EDB-41154)](images/dc5/19.png)
-![ls -la /var — scoping writable/world paths before running the exploit](images/dc5/20.png)
-![Python HTTP server on Kali, serving the exploit](images/dc5/21.png)
-![wget pulling 41154.sh onto dc-5](images/dc5/22.png)
-![running the exploit — root shell obtained](images/dc5/23.png)
-![root shell, flag file read](images/dc5/24.png)
+3. `nmap -A` against `dc-5`: nginx and rpcbind
+
+   ![nmap -A against dc-5: nginx and rpcbind](images/dc5/03.png)
+
+4. DC-5 home page, with 2019 in the footer
+
+   ![DC-5 home page, with 2019 in the footer](images/dc5/04.png)
+
+5. The Contact form
+
+   ![The Contact form](images/dc5/05.png)
+
+6. `thankyou.php` with the form fields as GET parameters and 2020 in the footer
+
+   ![thankyou.php with the form fields as GET parameters and 2020 in the footer](images/dc5/06.png)
+
+7. `/etc/passwd` returned through the `file` parameter
+
+   ![/etc/passwd returned through the file parameter](images/dc5/07.png)
+
+### Log poisoning and a shell
+
+8. The nginx error log shown through the `file` parameter
+
+   ![The nginx error log shown through the file parameter](images/dc5/08.png)
+
+9. The error log on my target: the PHP code appears as text and doesn't run
+
+   ![The error log on my target: the PHP code appears as text and doesn't run](images/dc5/09.png)
+
+10. First listener on port 4444
+
+    ![First listener on port 4444](images/dc5/10.png)
+
+11. Raw request with PHP code in the path, answered with 404
+
+    ![Raw request with PHP code in the path, answered with 404](images/dc5/11.png)
+
+12. Requesting the error log again with `cmd=id`
+
+    ![Requesting the error log again with cmd=id](images/dc5/12.png)
+
+13. The raw request sent again, with the next command typed underneath
+
+    ![The raw request sent again, with the next command typed underneath](images/dc5/13.png)
+
+14. Listener started again on port 4444
+
+    ![Listener started again on port 4444](images/dc5/14.png)
+
+15. PHP code sent as the User-Agent, which goes into the access log
+
+    ![PHP code sent as the User-Agent, which goes into the access log](images/dc5/15.png)
+
+16. Including the access log with the reverse shell command
+
+    ![Including the access log with the reverse shell command](images/dc5/16.png)
+
+17. Shell as `www-data`
+
+    ![Shell as www-data](images/dc5/17.png)
+
+### Escalation to root
+
+18. Setting `TERM` and `PATH`; `sudo` isn't installed
+
+    ![Setting TERM and PATH; sudo isn't installed](images/dc5/18.png)
+
+19. SUID files, including `/bin/screen-4.5.0`
+
+    ![SUID files, including /bin/screen-4.5.0](images/dc5/19.png)
+
+20. SearchSploit results for Screen 4.5.0
+
+    ![SearchSploit results for Screen 4.5.0](images/dc5/20.png)
+
+21. Copying exploit 41154 with SearchSploit
+
+    ![Copying exploit 41154 with SearchSploit](images/dc5/21.png)
+
+22. Permissions under `/var`
+
+    ![Permissions under /var](images/dc5/22.png)
+
+23. Python HTTP server on Kali
+
+    ![Python HTTP server on Kali](images/dc5/23.png)
+
+24. Downloading the exploit to `/tmp` on `dc-5`
+
+    ![Downloading the exploit to /tmp on dc-5](images/dc5/24.png)
+
+25. Running the exploit: root shell
+
+    ![Running the exploit: root shell](images/dc5/25.png)
+
+26. Contents of `thisistheflag.txt`
+
+    ![Contents of thisistheflag.txt](images/dc5/26.png)
 
 ## Mistakes and corrections
 

@@ -49,25 +49,25 @@ I did not name the attack in this capture. The numbers alone (about 1,009 connec
 
 ## How I found it
 
-![Capture File Properties: first and last packet, elapsed time, interface, packet count and average rates](images/pcap-triage/1.png)
+1. Capture File Properties: the time window and the capture rate
 
-Step 1: the time window and capture rate.
+   ![Capture File Properties: the time window and the capture rate](images/pcap-triage/1.png)
 
-![Protocol Hierarchy with all trees expanded](images/pcap-triage/2.png)
+2. Protocol Hierarchy: ARP and TCP make up most of the packets
 
-Step 2: protocol mix. ARP and TCP dominate the packet count.
+   ![Protocol Hierarchy: ARP and TCP make up most of the packets](images/pcap-triage/2.png)
 
-![Conversations window, IPv4 tab, sorted by packets](images/pcap-triage/3.png)
+3. Conversations: one pair (.103 and .102) carries 3,446 of 5,006 packets
 
-Step 3: one conversation (.103 and .102) carries 3,446 of 5,006 packets.
+   ![Conversations: one pair (.103 and .102) carries 3,446 of 5,006 packets](images/pcap-triage/3.png)
 
-![Endpoints window, IPv4 tab, Tx and Rx packets](images/pcap-triage/4.png)
+4. Endpoints: packets sent and received per address
 
-Step 4: Tx and Rx comparison per address.
+   ![Endpoints: packets sent and received per address](images/pcap-triage/4.png)
 
-![Expert Information grouped by summary](images/pcap-triage/5.png)
+5. Expert Information: 1,004 resets against 1,009 SYNs and only 9 SYN+ACKs
 
-Step 5: 1,004 resets against 1,009 SYNs and only 9 SYN+ACKs.
+   ![Expert Information: 1,004 resets against 1,009 SYNs and only 9 SYN+ACKs](images/pcap-triage/5.png)
 
 ## MITRE ATT&CK mapping
 

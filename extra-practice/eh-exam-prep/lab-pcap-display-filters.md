@@ -57,67 +57,119 @@ I did not record a verdict on what the traffic is. The sequence above (archive a
 
 ### Host filters
 
-![ip.addr == 172.16.1.137, 9,829 of 9,936 packets displayed](images/pcap-filters/hosts/1.png)
+1. `ip.addr == 172.16.1.137`: 9,829 of 9,936 packets
 
-![ip.addr == 172.16.1.16, 1,651 packets: DNS to the domain controller](images/pcap-filters/hosts/2.png)
+   ![ip.addr == 172.16.1.137: 9,829 of 9,936 packets](images/pcap-filters/hosts/1.png)
 
-![ip.addr == 62.173.149.243: TCP handshake then GET /stilak32.rar](images/pcap-filters/hosts/3.png)
+2. `ip.addr == 172.16.1.16`, 1,651 packets: DNS to the domain controller
 
-![Two other public addresses: GETs under /drew/ with a retransmitted POST and duplicate ACKs](images/pcap-filters/hosts/4.png)
+   ![ip.addr == 172.16.1.16, 1,651 packets: DNS to the domain controller](images/pcap-filters/hosts/2.png)
 
-![ip.addr == 46.8.19.32 && tcp.port == 445: SMB2 Create and Close requests for server.exe](images/pcap-filters/hosts/5.png)
+3. `ip.addr == 62.173.149.243`: a TCP handshake, then `GET /stilak32.rar`
 
-![ip.addr == 193.233.175.18: three SYN attempts with retransmissions and RST/ACK](images/pcap-filters/hosts/6.png)
+   ![ip.addr == 62.173.149.243: a TCP handshake, then GET /stilak32.rar](images/pcap-filters/hosts/3.png)
+
+4. Two other public addresses: requests under `/drew/`, a retransmitted POST and duplicate ACKs
+
+   ![Two other public addresses: requests under /drew/, a retransmitted POST and duplicate ACKs](images/pcap-filters/hosts/4.png)
+
+5. `ip.addr == 46.8.19.32 && tcp.port == 445`: SMB2 Create and Close requests for `server.exe`
+
+   ![ip.addr == 46.8.19.32 && tcp.port == 445: SMB2 Create and Close requests for server.exe](images/pcap-filters/hosts/5.png)
+
+6. `ip.addr == 193.233.175.18`: three SYN attempts with retransmissions and RST/ACK
+
+   ![ip.addr == 193.233.175.18: three SYN attempts with retransmissions and RST/ACK](images/pcap-filters/hosts/6.png)
 
 ### HTTP filters
 
-![http.request: 38 requests](images/pcap-filters/http/1.png)
+7. `http.request`: 38 requests
 
-![http.request.method == POST: three POSTs to the same host](images/pcap-filters/http/2.png)
+   ![http.request: 38 requests](images/pcap-filters/http/1.png)
 
-![http.request.uri contains /drew/: 60 packets](images/pcap-filters/http/3.png)
+8. `http.request.method == "POST"`: three POSTs to the same host
 
-![http.request.uri contains .rar: four archive downloads, each 200 OK](images/pcap-filters/http/4.png)
+   ![http.request.method == "POST": three POSTs to the same host](images/pcap-filters/http/2.png)
 
-![http.host contains unapromo: GET /mise/Cliente.zip](images/pcap-filters/http/5.png)
+9. `http.request.uri contains "/drew/"`: 60 packets
 
-![http.response.code == 200: the first response is application/zip from unapromo.com](images/pcap-filters/http/6.png)
+   ![http.request.uri contains "/drew/": 60 packets](images/pcap-filters/http/3.png)
+
+10. `http.request.uri contains ".rar"`: four archive downloads, each answered `200 OK`
+
+    ![http.request.uri contains ".rar": four archive downloads, each answered 200 OK](images/pcap-filters/http/4.png)
+
+11. `http.host contains "unapromo"`: `GET /mise/Cliente.zip`
+
+    ![http.host contains "unapromo": GET /mise/Cliente.zip](images/pcap-filters/http/5.png)
+
+12. `http.response.code == 200`: the first response is a ZIP file from `unapromo.com`
+
+    ![http.response.code == 200: the first response is a ZIP file from unapromo.com](images/pcap-filters/http/6.png)
 
 ### DNS filters
 
-![dns.qry.name contains pcapworkshop, including SRV lookups for _ldap._tcp and _kerberos._tcp](images/pcap-filters/dns/1.png)
+13. `dns.qry.name contains "pcapworkshop"`, including SRV lookups for `_ldap._tcp` and `_kerberos._tcp`
 
-![dns.qry.name contains wpad: every lookup answered No such name](images/pcap-filters/dns/2.png)
+    ![dns.qry.name contains "pcapworkshop", including SRV lookups for _ldap._tcp and _kerberos._tcp](images/pcap-filters/dns/1.png)
 
-![dns.qry.name contains microsoft: 46 packets of Windows telemetry and update lookups](images/pcap-filters/dns/3.png)
+14. `dns.qry.name contains "wpad"`: every lookup answered "No such name"
+
+    ![dns.qry.name contains "wpad": every lookup answered "No such name"](images/pcap-filters/dns/2.png)
+
+15. `dns.qry.name contains "microsoft"`: 46 packets of Windows telemetry and update lookups
+
+    ![dns.qry.name contains "microsoft": 46 packets of Windows telemetry and update lookups](images/pcap-filters/dns/3.png)
 
 ### TCP flag filters
 
-![SYN without ACK: connection attempts from the workstation](images/pcap-filters/tcp/1.png)
+16. `tcp.flags.syn == 1 && tcp.flags.ack == 0`: connection attempts from the workstation
 
-![SYN with ACK: 173 accepted connections](images/pcap-filters/tcp/2.png)
+    ![tcp.flags.syn == 1 && tcp.flags.ack == 0: connection attempts from the workstation](images/pcap-filters/tcp/1.png)
 
-![tcp.flags.reset == 1: 108 resets](images/pcap-filters/tcp/3.png)
+17. `tcp.flags.syn == 1 && tcp.flags.ack == 1`: 173 SYN+ACK packets
 
-![tcp.analysis.retransmission: 34 retransmissions](images/pcap-filters/tcp/4.png)
+    ![tcp.flags.syn == 1 && tcp.flags.ack == 1: 173 SYN+ACK packets](images/pcap-filters/tcp/2.png)
+
+18. `tcp.flags.reset == 1`: 108 resets
+
+    ![tcp.flags.reset == 1: 108 resets](images/pcap-filters/tcp/3.png)
+
+19. `tcp.analysis.retransmission`: 34 retransmissions
+
+    ![tcp.analysis.retransmission: 34 retransmissions](images/pcap-filters/tcp/4.png)
 
 ### Other filters
 
-![arp: address resolution between the workstation, DC and gateway](images/pcap-filters/other/1.png)
+20. `arp`: address resolution between the workstation, domain controller and gateway
 
-![arp.opcode == 1: requests only](images/pcap-filters/other/2.png)
+    ![arp: address resolution between the workstation, domain controller and gateway](images/pcap-filters/other/1.png)
 
-![frame.len > 1000: 3,531 packets, mostly TLS from Google](images/pcap-filters/other/3.png)
+21. `arp.opcode == 1`: requests only
 
-![tcp.port == 88 or 389: Kerberos and LDAP with the domain controller](images/pcap-filters/other/4.png)
+    ![arp.opcode == 1: requests only](images/pcap-filters/other/2.png)
+
+22. `frame.len > 1000`: 3,531 packets, mostly TLS from Google
+
+    ![frame.len > 1000: 3,531 packets, mostly TLS from Google](images/pcap-filters/other/3.png)
+
+23. `tcp.port == 88 || tcp.port == 389`: Kerberos and LDAP with the domain controller
+
+    ![tcp.port == 88 || tcp.port == 389: Kerberos and LDAP with the domain controller](images/pcap-filters/other/4.png)
 
 ### Frame-range filters
 
-![Frames 2341 to 2475: the reset burst at 07:32:05](images/pcap-filters/frame-len/1.png)
+24. Frames 2341 to 2475: the reset burst at 07:32:05
 
-![Frames 2492 to 6817: SMB session to 46.8.19.32 (NTLMSSP, IPC$ and mise tree connects)](images/pcap-filters/frame-len/2.png)
+    ![Frames 2341 to 2475: the reset burst at 07:32:05](images/pcap-filters/frame-len/1.png)
 
-![Frames 3594 to 6844: the HTTP download and /drew/ burst](images/pcap-filters/frame-len/3.png)
+25. Frames 2492 to 6817: the SMB session to 46.8.19.32, with NTLMSSP and tree connects to `IPC$` and `mise`
+
+    ![Frames 2492 to 6817: the SMB session to 46.8.19.32, with NTLMSSP and tree connects to IPC$ and mise](images/pcap-filters/frame-len/2.png)
+
+26. Frames 3594 to 6844: the HTTP download and the `/drew/` burst
+
+    ![Frames 3594 to 6844: the HTTP download and the /drew/ burst](images/pcap-filters/frame-len/3.png)
 
 ## MITRE ATT&CK mapping
 

@@ -70,41 +70,119 @@ Fully compromise DC-7 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ## How I found it
 
-**Recon and the OSINT foothold**
+### Recon and the leaked credentials
 
-![ARP scan of the host-only network](images/dc7/01.png)
-![/etc/hosts entry for dc7](images/dc7/02.png)
-![nmap -A against dc7 — SSH and Apache/Drupal 8](images/dc7/03.png)
-![DC-7 homepage — "think outside the box" hint, @DC7USER credited](images/dc7/04.png)
-![@DC7USER's public GitHub repo, staffdb](images/dc7/05.png)
-![config.php committed to the repo with a plaintext DB credential](images/dc7/06.png)
-![SSH login as dc7user, reusing the leaked credential](images/dc7/07.png)
-![dc7user's home directory listing](images/dc7/08.png)
-![dc7user's mbox — cron job running /opt/scripts/backups.sh as root](images/dc7/09.png)
+1. netdiscover ARP scan of the host-only network
 
-**Drush password reset to Drupal admin RCE**
+   ![netdiscover ARP scan of the host-only network](images/dc7/01.png)
 
-![cat of /opt/scripts/backups.sh — the drush dump/GPG-encrypt routine](images/dc7/10.png)
-![Drush documentation confirming user-password can reset any account](images/dc7/11.png)
-![resetting the Drupal admin password via drush from the SSH session](images/dc7/12.png)
-![logged into Drupal as admin (/user/1)](images/dc7/13.png)
-![Extend page — PHP Filter module present but disabled](images/dc7/14.png)
-![downloading the php module release used to confirm filter behaviour](images/dc7/15.png)
-![installing/enabling the module via the Install new module page](images/dc7/16.png)
-![module installation confirmed successful](images/dc7/17.png)
-![Extend page listing core modules, including the now-enabled filter](images/dc7/18.png)
+2. The `dc7` entry in `/etc/hosts`
 
-**Shell, privilege escalation, root**
+   ![The dc7 entry in /etc/hosts](images/dc7/02.png)
 
-![Add content page, creating a Basic page node](images/dc7/19.png)
-![the php-reverse-shell.php payload prepared, IP/port set to the Kali box](images/dc7/20.png)
-![Kali terminal: sudo -i and netcat listener readied](images/dc7/21.png)
-![shell caught as www-data after saving/viewing the malicious node](images/dc7/22.png)
-![pivoting to a more stable mkfifo-based netcat bind shell](images/dc7/23.png)
-![msfvenom generating a cmd/unix/reverse_netcat payload as a second option](images/dc7/24.png)
-![catching the second shell, confirming /opt/scripts/backups.sh is root-owned but world-writable, and reading /etc/crontab](images/dc7/25.png)
-![listener for the cron-triggered callback, appended command firing as root](images/dc7/26.png)
-![root shell confirmed, flag file read](images/dc7/27.png)
+3. `nmap -A` against `dc7`: SSH and Apache with Drupal 8
+
+   ![nmap -A against dc7: SSH and Apache with Drupal 8](images/dc7/03.png)
+
+4. DC-7 home page with the hint and the `@DC7USER` credit
+
+   ![DC-7 home page with the hint and the @DC7USER credit](images/dc7/04.png)
+
+5. The public `staffdb` repository on GitHub
+
+   ![The public staffdb repository on GitHub](images/dc7/05.png)
+
+6. `config.php` with a username and password in plain text
+
+   ![config.php with a username and password in plain text](images/dc7/06.png)
+
+7. SSH login as `dc7user`
+
+   ![SSH login as dc7user](images/dc7/07.png)
+
+8. `dc7user`'s home directory
+
+   ![dc7user's home directory](images/dc7/08.png)
+
+9. Cron mail about `/opt/scripts/backups.sh`
+
+   ![Cron mail about /opt/scripts/backups.sh](images/dc7/09.png)
+
+### Drush password reset and code execution in Drupal
+
+10. Contents of `backups.sh`
+
+    ![Contents of backups.sh](images/dc7/10.png)
+
+11. A DigitalOcean tutorial on resetting a password with Drush
+
+    ![A DigitalOcean tutorial on resetting a password with Drush](images/dc7/11.png)
+
+12. Resetting the Drupal `admin` password with Drush
+
+    ![Resetting the Drupal admin password with Drush](images/dc7/12.png)
+
+13. Logged in to Drupal as `admin`
+
+    ![Logged in to Drupal as admin](images/dc7/13.png)
+
+14. The Extend page with the "Install new module" button
+
+    ![The Extend page with the "Install new module" button](images/dc7/14.png)
+
+15. Downloading PHP Filter 8.x-1.0 from drupal.org
+
+    ![Downloading PHP Filter 8.x-1.0 from drupal.org](images/dc7/15.png)
+
+16. Uploading the module archive
+
+    ![Uploading the module archive](images/dc7/16.png)
+
+17. The module installed successfully
+
+    ![The module installed successfully](images/dc7/17.png)
+
+18. Ticking PHP Filter in the module list
+
+    ![Ticking PHP Filter in the module list](images/dc7/18.png)
+
+19. PHP Filter enabled
+
+    ![PHP Filter enabled](images/dc7/19.png)
+
+20. The Add content page
+
+    ![The Add content page](images/dc7/20.png)
+
+### Shell, escalation and root
+
+21. Setting the address and port in `php-reverse-shell.php`
+
+    ![Setting the address and port in php-reverse-shell.php](images/dc7/21.png)
+
+22. Listener on port 4444
+
+    ![Listener on port 4444](images/dc7/22.png)
+
+23. Shell as `www-data`; `backups.sh` is writable by the `www-data` group
+
+    ![Shell as www-data; backups.sh is writable by the www-data group](images/dc7/23.png)
+
+24. Generating the netcat payload with msfvenom
+
+    ![Generating the netcat payload with msfvenom](images/dc7/25.png)
+
+25. Running a netcat payload from the first shell
+
+    ![Running a netcat payload from the first shell](images/dc7/24.png)
+
+26. Second shell: appending to `backups.sh`, then viewing `/etc/crontab`
+
+    ![Second shell: appending to backups.sh, then viewing /etc/crontab](images/dc7/26.png)
+
+27. Root shell from the cron job, and the flag
+
+    ![Root shell from the cron job, and the flag](images/dc7/27.png)
 
 ## MITRE ATT&CK mapping
 

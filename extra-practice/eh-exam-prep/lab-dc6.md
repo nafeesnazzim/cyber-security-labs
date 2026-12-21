@@ -85,45 +85,135 @@ Each step relied on a weakness left by the one before:
 
 ## How I found it
 
-**Recon and WordPress enumeration**
+### Recon and the WordPress login
 
-![ARP scan of the host-only network](images/dc6/01.png)
-![nmap -A against dc-6 — SSH and Apache, vhost redirect to wordy](images/dc6/02.png)
-![building a pattern-filtered password list from rockyou.txt](images/dc6/03.png)
-![/etc/hosts entry for wordy](images/dc6/04.png)
-![the Wordy WordPress homepage](images/dc6/05.png)
-![wpscan enumerating plugins/themes — XML-RPC enabled](images/dc6/06.png)
-![wpscan user enumeration — five accounts found](images/dc6/07.png)
-![copying the enumerated usernames into users.txt](images/dc6/08.png)
-![wpscan password attack against the five accounts](images/dc6/09.png)
-![valid WordPress credential recovered for mark](images/dc6/10.png)
+1. netdiscover ARP scan of the host-only network
 
-**Authenticated RCE via Plainview Activity Monitor**
+   ![netdiscover ARP scan of the host-only network](images/dc6/01.png)
 
-![logging into wp-admin as mark](images/dc6/11.png)
-![Activity Monitor's own audit log of the login attempts](images/dc6/12.png)
-![searchsploit — Plainview Activity Monitor authenticated command injection](images/dc6/13.png)
-![CVE-2018-15877 advisory and PoC details](images/dc6/14.png)
-![the exploit-db PoC HTML form source](images/dc6/15.png)
-![building a local shell.html targeting the live Wordy install](images/dc6/16.png)
-![confirming shell.html was written to disk](images/dc6/17.png)
-![shell.html opened in the browser, ready to submit](images/dc6/18.png)
+2. `nmap -A` against `dc-6`: SSH and Apache, redirecting to `wordy`
 
-**Lateral movement and privilege escalation**
+   ![nmap -A against dc-6: SSH and Apache, redirecting to wordy](images/dc6/02.png)
 
-![wp-admin Users list — five accounts and roles](images/dc6/19.png)
-![Activity Monitor log showing mark's admin session activity](images/dc6/20.png)
-![the IP tools page the exploit abuses](images/dc6/21.png)
-![netcat shell caught as www-data, su to graham, finding his documented password](images/dc6/22.png)
-![SSH as graham, locating the password hint under /home/mark/stuff/](images/dc6/23.png)
-![sudo -l as graham — NOPASSWD on jens's backups.sh](images/dc6/24.png)
-![export TERM fix before editing the script in nano](images/dc6/25.png)
-![backups.sh contents before editing](images/dc6/26.png)
-![running the edited script as jens via sudo](images/dc6/27.png)
-![sudo -l as jens — NOPASSWD on /usr/bin/nmap](images/dc6/28.png)
-![writing the NSE privesc one-liner and running nmap --script as root](images/dc6/29.png)
-![root shell confirmed, flag read](images/dc6/30.png)
-![root shell session, confirming flag contents](images/dc6/31.png)
+3. Filtering `rockyou.txt` for entries that contain `k01`
+
+   ![Filtering rockyou.txt for entries that contain k01](images/dc6/03.png)
+
+4. The `wordy` entry in `/etc/hosts`
+
+   ![The wordy entry in /etc/hosts](images/dc6/04.png)
+
+5. Wordy home page
+
+   ![Wordy home page](images/dc6/05.png)
+
+6. WPScan enumeration, with XML-RPC enabled
+
+   ![WPScan enumeration, with XML-RPC enabled](images/dc6/06.png)
+
+7. WPScan identifying five users
+
+   ![WPScan identifying five users](images/dc6/07.png)
+
+8. The usernames saved in `users.txt`
+
+   ![The usernames saved in users.txt](images/dc6/08.png)
+
+9. Starting the WPScan password attack
+
+   ![Starting the WPScan password attack](images/dc6/09.png)
+
+10. Valid login found for `mark`
+
+    ![Valid login found for mark](images/dc6/10.png)
+
+11. Logging in to WordPress as `mark`
+
+    ![Logging in to WordPress as mark](images/dc6/11.png)
+
+12. Activity Monitor log showing the WPScan failures and then my login
+
+    ![Activity Monitor log showing the WPScan failures and then my login](images/dc6/12.png)
+
+### Command injection in Plainview Activity Monitor
+
+13. SearchSploit results for "activity monitor"
+
+    ![SearchSploit results for "activity monitor"](images/dc6/13.png)
+
+14. Copying exploit 45274 (CVE-2018-15877)
+
+    ![Copying exploit 45274 (CVE-2018-15877)](images/dc6/14.png)
+
+15. The advisory text in `45274.html`
+
+    ![The advisory text in 45274.html](images/dc6/15.png)
+
+16. The proof-of-concept form in `45274.html`
+
+    ![The proof-of-concept form in 45274.html](images/dc6/16.png)
+
+17. Adapting the form in nano
+
+    ![Adapting the form in nano](images/dc6/17.png)
+
+18. Writing a shorter version as `shell.html`
+
+    ![Writing a shorter version as shell.html](images/dc6/18.png)
+
+19. `shell.html` saved on the desktop
+
+    ![shell.html saved on the desktop](images/dc6/19.png)
+
+20. `shell.html` open in the browser
+
+    ![shell.html open in the browser](images/dc6/20.png)
+
+21. WordPress Users page with five accounts and the notice "Changed roles"
+
+    ![WordPress Users page with five accounts and the notice "Changed roles"](images/dc6/21.png)
+
+22. Activity Monitor log of my sessions as `mark`
+
+    ![Activity Monitor log of my sessions as mark](images/dc6/22.png)
+
+23. The plugin's IP tools form with the payload typed in
+
+    ![The plugin's IP tools form with the payload typed in](images/dc6/23.png)
+
+24. The end of the same payload in the IP tools form
+
+    ![The end of the same payload in the IP tools form](images/dc6/24.png)
+
+### From www-data to root
+
+25. Shell as `www-data`, the failed `su graham`, and the note with the password
+
+    ![Shell as www-data, the failed su graham, and the note with the password](images/dc6/25.png)
+
+26. SSH as `graham`; `sudo -l` shows the rule for `backups.sh`
+
+    ![SSH as graham; sudo -l shows the rule for backups.sh](images/dc6/26.png)
+
+27. Setting `TERM` so that nano works
+
+    ![Setting TERM so that nano works](images/dc6/27.png)
+
+28. `/bin/bash` added to `backups.sh`
+
+    ![/bin/bash added to backups.sh](images/dc6/28.png)
+
+29. Shell as `jens`; `sudo -l` shows the rule for `nmap`
+
+    ![Shell as jens; sudo -l shows the rule for nmap](images/dc6/29.png)
+
+30. Root shell through an NSE script
+
+    ![Root shell through an NSE script](images/dc6/30.png)
+
+31. Contents of `theflag.txt`
+
+    ![Contents of theflag.txt](images/dc6/31.png)
 
 ## Mistakes and corrections
 
