@@ -82,7 +82,7 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
 ## How I found it
 
-> Screenshots 12, 14, 17, 18, 19, 31, 32, 33 and 34 are missing and will be retaken when I rebuild the lab.
+> I don't have my own screenshots for numbers 12, 14, 17, 18, 19, 31, 32, 33 and 34, so those steps have a caption only.
 
 ### Recon and SQL injection
 
@@ -132,13 +132,13 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![sqlmap command to list columns and dump data](images/dc3/11.png)
 
-12. Columns of the users table (screenshot to be retaken)
+12. Columns of the users table (no screenshot)
 
 13. The command with the invalid `--password,username` option
 
     ![The command with the invalid --password,username option](images/dc3/13.png)
 
-14. The `admin` row with its password hash (screenshot to be retaken)
+14. The `admin` row with its password hash (no screenshot)
 
 15. The hash cracked to `snoopy` by a public lookup service
 
@@ -150,11 +150,11 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![DC-3 home page, logged in as admin: one flag, one entry point and no clues](images/dc3/16.png)
 
-17. Joomla control panel (screenshot to be retaken)
+17. Joomla control panel (no screenshot)
 
-18. Installed templates: Beez3 and Protostar (screenshot to be retaken)
+18. Installed templates: Beez3 and Protostar (no screenshot)
 
-19. File list of the Protostar template (screenshot to be retaken)
+19. File list of the Protostar template (no screenshot)
 
 20. New `reverse-shell.php` created in the Beez3 template
 
@@ -202,13 +202,13 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![First exploit download failing with "Permission denied"](images/dc3/31.png)
 
-31. Unpacking the exploit archive (screenshot to be retaken)
+31. Unpacking the exploit archive (no screenshot)
 
-32. Compiling the exploit (screenshot to be retaken)
+32. Compiling the exploit (no screenshot)
 
-33. Running the exploit and confirming uid 0 (screenshot to be retaken)
+33. Running the exploit and confirming uid 0 (no screenshot)
 
-34. Root shell and the flag (screenshot to be retaken)
+34. Root shell and the flag (no screenshot)
 
 ## Mistakes and corrections
 

@@ -111,7 +111,7 @@ This was the longest chain in the series, and no step needed a public CVE:
 
 ## How I found it
 
-> Screenshots 6, 7, 8, 9, 10, 12, 13 and 14 are missing and will be retaken when I rebuild the lab.
+> I don't have my own screenshots for numbers 6, 7, 8, 9, 10, 12, 13 and 14, so those steps have a caption only.
 
 ### Recon and SQL injection
 
@@ -135,27 +135,27 @@ This was the longest chain in the series, and no step needed a public CVE:
 
    ![The Search page](images/dc9/05.png)
 
-6. Burp Suite: `' or 1=1--` returning every staff record (screenshot to be retaken)
+6. Burp Suite: `' or 1=1--` returning every staff record (no screenshot)
 
-7. Burp Suite: UNION query with six columns (screenshot to be retaken)
+7. Burp Suite: UNION query with six columns (no screenshot)
 
-8. Listing the databases through the UNION query (screenshot to be retaken)
+8. Listing the databases through the UNION query (no screenshot)
 
-9. Tables in the `Staff` database: `StaffDetails` and `Users` (screenshot to be retaken)
+9. Tables in the `Staff` database: `StaffDetails` and `Users` (no screenshot)
 
 ### Credentials, file inclusion and port knocking
 
-10. `admin` and the MD5 hash from `Staff.Users` (screenshot to be retaken)
+10. `admin` and the MD5 hash from `Staff.Users` (no screenshot)
 
 11. CrackStation resolving the MD5 hash
 
     ![CrackStation resolving the MD5 hash](images/dc9/11.png)
 
-12. The `UserDetails` table in the `users` database (screenshot to be retaken)
+12. The `UserDetails` table in the `users` database (no screenshot)
 
-13. Columns of `UserDetails`, including `username` and `password` (screenshot to be retaken)
+13. Columns of `UserDetails`, including `username` and `password` (no screenshot)
 
-14. Usernames and plain-text passwords from `UserDetails` (screenshot to be retaken)
+14. Usernames and plain-text passwords from `UserDetails` (no screenshot)
 
 15. `/etc/passwd` read through `manage.php`
 
