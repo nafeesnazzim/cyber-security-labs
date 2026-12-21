@@ -1,7 +1,11 @@
 ---
 title: "DC-2: CeWL Wordlist to Root via WordPress Brute Force and Sudo Git Escape"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1595.002, T1110.001, T1078, T1059.004, T1548.003]
 tools: [Nmap, CeWL, WPScan, SSH, vi, sudo, git]
+tags: [vulnhub, boot2root, wordpress, restricted-shell, sudo, privilege-escalation]
 ---
 
 # DC-2: CeWL Wordlist to Root via WordPress Brute Force and Sudo Git Escape
@@ -103,18 +107,6 @@ Continuing from [DC-1](lab-dc1.md), compromise DC-2 (VulnHub) from host discover
 25. Reading the final flag
     ![final-flag.txt](images/dc2/25.png)
 
-## Fix/remediation
-
-- Limit login attempts on WordPress's XML-RPC endpoint, or disable it if it isn't used, and update WordPress to a supported version.
-- Don't reuse one password for a web application and the operating system.
-- Don't allow an editor or pager such as `vi`, `vim` or `less` in a restricted shell. GTFOBins documents a shell escape for each of them. A restricted shell needs a command set with no way to start another program.
-- Remove the `NOPASSWD: /usr/bin/git` sudoers entry, or replace it with a narrow, non-interactive script. Several `git` features can start a shell, so any `sudo git` rule is effectively full root.
-- Review sudoers regularly against a known-good baseline and check new entries against GTFOBins before approving them.
-
-## Tools used
-
-Nmap, CeWL, WPScan, SSH, vi (GTFOBins shell escape), sudo and git (GTFOBins privilege escalation).
-
 ## MITRE ATT&CK mapping
 
 | Tactic | Technique | How it applies here |
@@ -168,6 +160,18 @@ level: medium
 
 On Debian, `vi` is usually a link to `vim.tiny` or `vim.basic` and `/bin/sh` is a link to `dash`, so the rule lists the real binaries too. For accounts that should only ever have a restricted shell, I would raise the level to high.
 
-## Next steps
+## Fix/remediation
 
-Continuing through DC-3 onward in the same series, building toward the EH practical exam.
+- Limit login attempts on WordPress's XML-RPC endpoint, or disable it if it isn't used, and update WordPress to a supported version.
+- Don't reuse one password for a web application and the operating system.
+- Don't allow an editor or pager such as `vi`, `vim` or `less` in a restricted shell. GTFOBins documents a shell escape for each of them. A restricted shell needs a command set with no way to start another program.
+- Remove the `NOPASSWD: /usr/bin/git` sudoers entry, or replace it with a narrow, non-interactive script. Several `git` features can start a shell, so any `sudo git` rule is effectively full root.
+- Review sudoers regularly against a known-good baseline and check new entries against GTFOBins before approving them.
+
+## Tools used
+
+Nmap, CeWL, WPScan, SSH, vi (GTFOBins shell escape), sudo and git (GTFOBins privilege escalation).
+
+---
+
+[← DC-1](lab-dc1.md) · [All EH practical exam prep labs](README.md) · [DC-3 →](lab-dc3.md)

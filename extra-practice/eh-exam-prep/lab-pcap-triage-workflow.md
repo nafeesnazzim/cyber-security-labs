@@ -1,14 +1,23 @@
 ---
 title: "PCAP Triage Workflow: Five Wireshark Views to Orient on an Unknown Capture"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: Packet capture analysis
 attack: [T1046]
-tools: [wireshark]
+tools: [Wireshark]
+tags: [wireshark, pcap, packet-analysis, triage, port-scan]
 ---
 
 # PCAP Triage Workflow: Five Wireshark Views to Orient on an Unknown Capture
 
 ## Objective
 
-Build a repeatable first-five-minutes routine for any unknown packet capture: answer *when*, *what*, *who*, *who most* and *what broke* using only Wireshark's Statistics and Analyze menus, before touching a single display filter. Practised on a university-module capture (`pcapng`, Ethernet, 192.168.56.0/24 host-only network) as exam preparation for my Ethical Hacking module. Extra-practice track, not roadmap curriculum.
+Build a repeatable first-five-minutes routine for any unknown packet capture: answer *when*, *what*, *who*, *who most* and *what broke* using only Wireshark's Statistics and Analyze menus, before touching a single display filter. I practised it as preparation for the practical exam in my Ethical Hacking module.
+
+## Environment
+
+- Analysis only: I opened a saved capture in Wireshark and sent nothing to a live system.
+- Capture: a `pcapng` file from my university module, recorded over Ethernet on the 192.168.56.0/24 host-only network
 
 ## What I did
 
@@ -59,6 +68,14 @@ Step 4: Tx and Rx comparison per address.
 ![Expert Information grouped by summary](images/pcap-triage/5.png)
 
 Step 5: 1,004 resets against 1,009 SYNs and only 9 SYN+ACKs.
+
+## MITRE ATT&CK mapping
+
+The numbers fit this technique, but I didn't open the packets to confirm it.
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Discovery | [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) | About 1,009 connection attempts between two hosts, of which 9 were accepted and 1,004 were reset |
 
 ## Detection
 
@@ -111,9 +128,18 @@ falsepositives:
 level: medium
 ```
 
-ATT&CK: [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) (consistent with the counts, not confirmed from packet contents).
+## Fix/remediation
+
+If the traffic is a port scan, these controls reduce what it can achieve:
+
+- Turn off services that aren't needed, so fewer ports answer.
+- Use a host firewall and network segmentation, so a workstation can only reach the ports it needs.
+- Alert on scans that start inside the network. An internal host scanning another is worth investigating unless it's an approved scanner.
 
 ## Tools used
 
 Wireshark (capture made with Dumpcap 3.2.3): Capture File Properties, Protocol Hierarchy, Conversations, Endpoints and Expert Information.
 
+---
+
+[All EH practical exam prep labs](README.md) · [Wireshark display filters →](lab-pcap-display-filters.md)

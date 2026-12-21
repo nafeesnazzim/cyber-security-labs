@@ -1,15 +1,23 @@
 ---
 title: "DC-6: WordPress Password Guessing to Root via a Writable Script and Sudo Nmap"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1595.002, T1110.001, T1078, T1190, T1059.004, T1552.001, T1548.003]
 tools: [netdiscover, Nmap, WPScan, SearchSploit, netcat, SSH]
+tags: [vulnhub, boot2root, wordpress, command-injection, password-guessing, sudo, privilege-escalation]
 ---
 
 # DC-6: WordPress Password Guessing to Root via a Writable Script and Sudo Nmap
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 6" boot2root VM, on an isolated VirtualBox host-only network
-against my own Kali attack box. One flag, root required.
+Fully compromise DC-6 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box has one flag and needs root.
+
+## Environment
+
+- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
+- Target: DC-6 (VulnHub), 192.168.56.118, mapped to `wordy` in `/etc/hosts` because the website redirects to that name
 
 ## What I did
 
@@ -122,6 +130,19 @@ Each step relied on a weakness left by the one before:
 - **Wrong password for `graham`.** My first `su graham` failed with "Authentication failure" because the password I typed didn't match the one in the note. It worked over SSH once I had copied it correctly.
 - **A broken link in my exploit form.** The address in `shell.html` had spaces where the plugin's page name needs underscores (`plainview_activity_monitor`). Using the plugin's own form was simpler and it worked.
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Reconnaissance | [T1595.002 Active Scanning: Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | WPScan against the WordPress site |
+| Credential Access | [T1110.001 Brute Force: Password Guessing](https://attack.mitre.org/techniques/T1110/001/) | Filtered `rockyou.txt` list tried against WordPress |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Logins as `mark` and `graham` with recovered passwords |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | Command injection in Plainview Activity Monitor (CVE-2018-15877) |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Reverse shell as `www-data` |
+| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Password in `things-to-do.txt` |
+| Privilege Escalation | [T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) | `sudo` rules for `backups.sh` and `nmap` |
+
 ## Detection
 
 - **WordPress password attack:** a burst of failed logins from one source across a fixed set of usernames. The Activity Monitor plugin's own log recorded it clearly, including the `WPScan` User-Agent. An attacker can change the User-Agent, so the failure rate per source is the more reliable signal.
@@ -156,6 +177,18 @@ falsepositives:
 level: high
 ```
 
+## Fix/remediation
+
+- Update or remove Plainview Activity Monitor. CVE-2018-15877 was fixed in version 20180826.
+- Limit WordPress login attempts, use MFA, and check passwords against a breached-password list.
+- Don't store passwords in notes, and keep home directories unreadable to the web server account.
+- Make any script named in a `sudo` rule owned by root and not writable by the user who may run it.
+- Remove the `nmap` rule from sudoers. GTFOBins documents how it leads to a root shell.
+
 ## Tools used
 
 netdiscover, Nmap (for recon and later for the escalation), WPScan, SearchSploit, netcat, SSH and nano.
+
+---
+
+[← DC-5](lab-dc5.md) · [All EH practical exam prep labs](README.md) · [DC-7 →](lab-dc7.md)

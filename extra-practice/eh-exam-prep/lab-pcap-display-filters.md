@@ -1,14 +1,24 @@
 ---
 title: "Wireshark Display Filters That Matter: Hosts, HTTP, DNS, TCP Flags and Frame Ranges"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: Packet capture analysis
 attack: [T1105, T1071.001, T1071.002, T1187]
-tools: [wireshark]
+tools: [Wireshark]
+tags: [wireshark, pcap, display-filters, http, smb, dns]
 ---
 
 # Wireshark Display Filters That Matter: Hosts, HTTP, DNS, TCP Flags and Frame Ranges
 
 ## Objective
 
-Build a short, reusable cheat-sheet of display filters and prove each one against a real capture: a 9,936-packet training pcap (Unit 42 Wireshark quiz, dated 2023-03-07) from an Active Directory lab network. Extra-practice track for my Ethical Hacking module's practical exam, so the goal is speed: type the filter, read the answer.
+Build a short, reusable cheat-sheet of display filters and prove each one against a real capture. This was preparation for the practical exam in my Ethical Hacking module, so the goal was speed: type the filter, read the answer.
+
+## Environment
+
+- Analysis only: I opened a saved capture in Wireshark and sent nothing to a live system.
+- Capture: a public training capture (Unit 42 Wireshark quiz, dated 2023-03-07) with 9,936 packets from an Active Directory lab network
+- Main hosts: workstation 172.16.1.137 (`DESKTOP-3GJL3PV`) and domain controller 172.16.1.16 (`PCAPWORKSHOP-DC`)
 
 ## What I did
 
@@ -109,6 +119,19 @@ I did not record a verdict on what the traffic is. The sequence above (archive a
 
 ![Frames 3594 to 6844: the HTTP download and /drew/ burst](images/pcap-filters/frame-len/3.png)
 
+## MITRE ATT&CK mapping
+
+This is my own mapping, based on the traffic in the screenshots.
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Command and Control | [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | ZIP and RAR archives downloaded over plain HTTP |
+| Command and Control | [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | Requests under `/drew/`, about once a minute, to a changing set of hosts |
+| Command and Control | [T1071.002 File Transfer Protocols](https://attack.mitre.org/techniques/T1071/002/) | SMB to a server outside the network |
+| Credential Access | [T1187 Forced Authentication](https://attack.mitre.org/techniques/T1187/) | An NTLM exchange that sent the user's credentials to that server |
+
+The SMB share is on a server outside the network, not on another internal machine, so this isn't lateral movement.
+
 ## Detection
 
 What a hunter would take from this capture:
@@ -152,9 +175,17 @@ tags:
     - attack.t1187
 ```
 
-ATT&CK, mapped from the traffic visible in the screenshots (my own mapping): [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) for the HTTP archive downloads, [T1071.002 File Transfer Protocols](https://attack.mitre.org/techniques/T1071/002/) for SMB to a server outside the network, [T1187 Forced Authentication](https://attack.mitre.org/techniques/T1187/) for the NTLM exchange that sent the user's credentials there, and [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) for the periodic `/drew/` requests. The SMB share is on an attacker's server rather than another machine in the network, so it isn't lateral movement.
+## Fix/remediation
+
+- Block outbound SMB (TCP 445) at the network edge. This alone would have stopped the connection to 46.8.19.32 and the NTLM exchange.
+- Restrict outgoing NTLM to remote servers through Group Policy.
+- Send web traffic through a proxy that inspects downloads, and block archives and executables from unknown hosts.
+- Isolate the workstation, reset the password of the user whose account authenticated to the outside server, and rebuild the machine.
 
 ## Tools used
 
 Wireshark display filters, Statistics and the packet list and detail panes.
 
+---
+
+[← PCAP triage workflow](lab-pcap-triage-workflow.md) · [All EH practical exam prep labs](README.md) · [DDoS, botnet and scan patterns →](lab-pcap-ddos-botnet-scan-patterns.md)

@@ -1,12 +1,17 @@
 ---
 title: "DC-1: Drupalgeddon2 to Root via SUID find"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1595.002, T1190, T1548.001]
 tools: [Nmap, Nikto, CMSeeK, Metasploit, Python]
+tags: [vulnhub, boot2root, drupal, suid, privilege-escalation]
 ---
 
 # DC-1: Drupalgeddon2 to Root via SUID find
 
 ## Objective
+
 Compromise DC-1 (VulnHub), a deliberately vulnerable VM, from host discovery through to root, as practice for my Ethical Hacking module's practical exam.
 
 ## Environment
@@ -41,6 +46,7 @@ Compromise DC-1 (VulnHub), a deliberately vulnerable VM, from host discovery thr
 - Nothing I met stood between the web compromise and full root: no web application firewall and no restriction on `find`.
 
 ## How I found it
+
 1. Confirming attacker IP
    ![Attacker IP via ifconfig](images/dc1/1.png)
 2. Host discovery
@@ -76,15 +82,9 @@ Compromise DC-1 (VulnHub), a deliberately vulnerable VM, from host discovery thr
 17. Reading the final flag
     ![thefinalflag.txt](images/dc1/17.png)
 
-## Fix/remediation
+## Mistakes and corrections
 
-- Update Drupal to a version with SA-CORE-2018-002 fixed (7.58 or later on the 7.x branch). Drupal 7 has since reached end of life, so the lasting fix is to move to a supported version.
-- Remove the SUID bit from `/usr/bin/find` (`chmod u-s /usr/bin/find`). It has no reason to run as root for every user. If someone needs elevated searches, grant a narrow, audited `sudo` rule instead.
-- Audit SUID and SGID files regularly against a known-good baseline: `find / -type f \( -perm -4000 -o -perm -2000 \) 2>/dev/null`. This kind of misconfiguration is invisible until someone looks for it.
-
-## Tools used
-
-Nmap, Nikto, CMSeeK, Metasploit Framework, Python (`pty` module) and GNU find.
+- **Python at the wrong prompt.** I typed the `python -c ...` command at the `meterpreter >` prompt and got `Unknown command: python`. Meterpreter has its own command set, so an operating-system command has to run inside a system shell on the target.
 
 ## MITRE ATT&CK mapping
 
@@ -94,10 +94,6 @@ Nmap, Nikto, CMSeeK, Metasploit Framework, Python (`pty` module) and GNU find.
 | Reconnaissance | [T1595.002 Active Scanning: Vulnerability Scanning](https://attack.mitre.org/techniques/T1595/002/) | Nikto and CMSeeK against the website |
 | Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | Drupalgeddon2 (CVE-2018-7600) |
 | Privilege Escalation | [T1548.001 Abuse Elevation Control Mechanism: Setuid and Setgid](https://attack.mitre.org/techniques/T1548/001/) | SUID `find` used to run commands as root |
-
-## Mistakes and corrections
-
-- **Python at the wrong prompt.** I typed the `python -c ...` command at the `meterpreter >` prompt and got `Unknown command: python`. Meterpreter has its own command set, so an operating-system command has to run inside a system shell on the target.
 
 ## Detection
 
@@ -135,5 +131,16 @@ level: medium
 
 The rule lists both accounts because SUID changes the effective user, and some sensors record the real user (`www-data`) instead. It includes `dash` because `/bin/sh` is a link to `dash` on Debian and Ubuntu.
 
-## Next steps
-Continuing through DC-2 onward in the same series, building toward the EH practical exam.
+## Fix/remediation
+
+- Update Drupal to a version with SA-CORE-2018-002 fixed (7.58 or later on the 7.x branch). Drupal 7 has since reached end of life, so the lasting fix is to move to a supported version.
+- Remove the SUID bit from `/usr/bin/find` (`chmod u-s /usr/bin/find`). It has no reason to run as root for every user. If someone needs elevated searches, grant a narrow, audited `sudo` rule instead.
+- Audit SUID and SGID files regularly against a known-good baseline: `find / -type f \( -perm -4000 -o -perm -2000 \) 2>/dev/null`. This kind of misconfiguration is invisible until someone looks for it.
+
+## Tools used
+
+Nmap, Nikto, CMSeeK, Metasploit Framework, Python (`pty` module) and GNU find.
+
+---
+
+[All EH practical exam prep labs](README.md) · [DC-2 →](lab-dc2.md)

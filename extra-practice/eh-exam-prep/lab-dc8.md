@@ -1,15 +1,23 @@
 ---
 title: "DC-8: Drupal SQLi to Cracked Hash to Root via a Local Exim Privilege Escalation"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1595.003, T1190, T1110.002, T1078, T1505.003, T1059.004, T1105, T1068]
 tools: [netdiscover, Nmap, sqlmap, hashID, John the Ripper, Gobuster, SearchSploit, netcat]
+tags: [vulnhub, boot2root, drupal, sql-injection, password-cracking, exim, privilege-escalation]
 ---
 
 # DC-8: Drupal SQLi to Cracked Hash to Root via a Local Exim Privilege Escalation
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 8" boot2root VM, on an isolated VirtualBox host-only network
-against my own Kali attack box. One flag, root required.
+Fully compromise DC-8 (VulnHub) from my own Kali machine on a VirtualBox host-only network. The box has one flag and needs root.
+
+## Environment
+
+- Attacker: Kali Linux, 192.168.56.102 (VirtualBox host-only network)
+- Target: DC-8 (VulnHub), 192.168.56.120, mapped to `dc8` in `/etc/hosts`
 
 ## What I did
 
@@ -127,6 +135,20 @@ against my own Kali attack box. One flag, root required.
 - **John didn't use the wordlist I meant.** I wrote `-w /usr/share/wordlists/rockyou.txt`. John needs an equals sign (`--wordlist=/usr/share/wordlists/rockyou.txt`); without it, John used its default list, `password.lst`, and tried to read `rockyou.txt` as a file of hashes. The password was common enough to be in the default list, so it still worked.
 - **Download location.** My first `wget` failed with "Permission denied" because `www-data` can't write to `/var/www/html`. `/tmp` worked.
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Reconnaissance | [T1595.003 Active Scanning: Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003/) | Gobuster directory enumeration with a wordlist |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | SQL injection in the `nid` parameter |
+| Credential Access | [T1110.002 Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002/) | Drupal 7 hash cracked with John the Ripper |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Drupal login as `john` |
+| Persistence | [T1505.003 Server Software Component: Web Shell](https://attack.mitre.org/techniques/T1505/003/) | `passthru()` web shell in a Webform confirmation message |
+| Execution | [T1059.004 Command and Scripting Interpreter: Unix Shell](https://attack.mitre.org/techniques/T1059/004/) | Reverse shell as `www-data` |
+| Command and Control | [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | Exploit script downloaded from Kali with `wget` |
+| Privilege Escalation | [T1068 Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068/) | Exim local root flaw (CVE-2019-10149) |
+
 ## Detection
 
 - **SQL injection on `nid`:** this parameter should only ever hold a number. A quote or an SQL keyword in it is a clear signal, and allowing only `^[0-9]+$` would have stopped the chain at the first step. sqlmap also caused 118 HTTP 500 errors in its first run.
@@ -170,6 +192,18 @@ falsepositives:
 level: high
 ```
 
+## Fix/remediation
+
+- Use Drupal's database API with placeholders in the custom module, and check that `nid` is a number.
+- Disable the PHP filter module, and take the PHP code text format away from every role that doesn't need it.
+- Enforce stronger passwords and check them against a breached-password list.
+- Update Exim to 4.92 or later, or to a distribution package with the fix.
+- Turn off detailed database errors on production sites.
+
 ## Tools used
 
 netdiscover, Nmap, sqlmap, hashID, John the Ripper, Gobuster, SearchSploit, netcat, rlwrap, Python's built-in HTTP server and the public Exim exploit (`raptor_exim_wiz`, EDB-46996).
+
+---
+
+[← DC-7](lab-dc7.md) · [All EH practical exam prep labs](README.md) · [DC-9 →](lab-dc9.md)

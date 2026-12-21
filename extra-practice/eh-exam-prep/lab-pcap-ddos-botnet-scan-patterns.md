@@ -1,14 +1,23 @@
 ---
 title: "DDoS, Botnet and Scan Patterns in a Packet Capture: Filters and What They Showed"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: Packet capture analysis
 attack: [T1071.001, T1571, T1105, T1496.002]
-tools: [wireshark]
+tools: [Wireshark]
+tags: [wireshark, pcap, botnet, ddos, command-and-control, spam]
 ---
 
 # DDoS, Botnet and Scan Patterns in a Packet Capture: Filters and What They Showed
 
 ## Objective
 
-Name an attack from its *shape*: volume, who, what, size and how regular. I wrote a pattern checklist for floods, reflection and amplification, spoofing, botnet command-and-control, port scans and ARP abuse, then tested each pattern's Wireshark filter against a 323,154-packet capture of a single infected-looking host on a university network (2011-08-10, host `hapky.fel.cvut.cz`, 147.32.84.165). Extra-practice track for my Ethical Hacking module's practical exam.
+Name an attack from its *shape*: volume, who, what, size and how regular. I wrote a pattern checklist for floods, reflection and amplification, spoofing, botnet command-and-control, port scans and ARP abuse, then tested each pattern's Wireshark filter against a 323,154-packet capture of a single host that looks infected. This was preparation for the practical exam in my Ethical Hacking module.
+
+## Environment
+
+- Analysis only: I opened a saved capture in Wireshark and sent nothing to a live system.
+- Capture: 323,154 packets from one host on a university network, dated 2011-08-10 (host 147.32.84.165, capture taken at `hapky.fel.cvut.cz`)
 
 ## What I did
 
@@ -83,9 +92,20 @@ I did not record a verdict. The combination above (a very large number of outbou
 
 ![arp.opcode == 2: the same MAC announcing 147.32.84.165 about once a minute](images/pcap-botnet-patterns/attack-types/6.png)
 
+## MITRE ATT&CK mapping
+
+This is my own mapping, based on the traffic in the screenshots.
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Command and Control | [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) | Repeated requests to `/p6.asp` with the host's own MAC address in the query string |
+| Command and Control | [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) | Steady traffic on port 65500, and HTTP-style traffic on port 6667 |
+| Command and Control | [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) | `.exe` files downloaded over HTTP from `nocomcom.com` |
+| Impact | [T1496.002 Bandwidth Hijacking](https://attack.mitre.org/techniques/T1496/002/) | SMTP attempts to many mail servers. This is the closest fit for a host used to send spam |
+
 ## Detection
 
-- **Spam bot:** a host that is not a mail server opening SMTP (25) to many distinct destinations. Log sources: firewall egress logs, Zeek `conn.log` or `smtp.log`. Fix: block outbound 25 from everything except the mail relay.
+- **Spam bot:** a host that is not a mail server opening SMTP (25) to many distinct destinations. Log sources: firewall egress logs, Zeek `conn.log` or `smtp.log`.
 - **C2 check-ins:** repeated requests to one fixed path with a host identifier in the query string (`MAC=`, `Publicer=`), especially when every response is an error. Proxy or Zeek `http.log`: group by `uri` path and count per source.
 - **Executables over HTTP:** `.exe` downloads from a bare domain with a cache-busting `?t=` parameter, using HTTP/1.0 (an unusual version for a browser). Proxy or EDR download logs.
 - **Non-standard port with steady traffic:** long-lived TCP to a high port such as 65500 with small periodic payloads.
@@ -131,9 +151,17 @@ falsepositives:
 level: high
 ```
 
-ATT&CK, mapped from the traffic visible in the screenshots (my own mapping): [T1071.001 Web Protocols](https://attack.mitre.org/techniques/T1071/001/) for the HTTP check-ins, [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) for traffic on 65500 and HTTP-style traffic on 6667, [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/) for the `.exe` downloads, and [T1496.002 Bandwidth Hijacking](https://attack.mitre.org/techniques/T1496/002/) as the closest fit for a host used to send spam.
+## Fix/remediation
+
+- Isolate the host and rebuild it. A machine that downloads executables this way can't be trusted after a simple clean-up.
+- Block outbound port 25 for everything except the mail relay.
+- Allow only the outbound ports that are needed, which would have stopped the traffic on 65500 and 6667.
+- Send web traffic through a proxy with download inspection, and block the known hostnames and addresses in DNS and at the firewall.
 
 ## Tools used
 
 Wireshark display filters and the packet list and detail panes.
 
+---
+
+[← Wireshark display filters](lab-pcap-display-filters.md) · [All EH practical exam prep labs](README.md)

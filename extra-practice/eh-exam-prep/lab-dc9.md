@@ -1,15 +1,23 @@
 ---
 title: "DC-9: UNION SQLi to Port Knocking to Root via a Sudo File-Append Tool"
+type: lab
+section: "Extra practice: EH practical exam prep"
+source: VulnHub
 attack: [T1595.001, T1190, T1110.002, T1110.004, T1078, T1552.001, T1205.001, T1548.003]
 tools: [netdiscover, Nmap, Burp Suite, CrackStation, knock, Hydra, SSH, OpenSSL]
+tags: [vulnhub, boot2root, sql-injection, lfi, port-knocking, credential-reuse, sudo, privilege-escalation]
 ---
 
 # DC-9: UNION SQLi to Port Knocking to Root via a Sudo File-Append Tool
 
 ## Objective
 
-Full compromise of VulnHub's "DC: 9" boot2root VM — the last in the series — on an isolated
-VirtualBox host-only network against my own Kali attack box. One flag, root required.
+Fully compromise DC-9 (VulnHub), the last box in the series, from my own Kali machine on a VirtualBox host-only network. The box has one flag and needs root.
+
+## Environment
+
+- Attacker: Kali Linux on the VirtualBox host-only network
+- Target: DC-9 (VulnHub), 192.168.56.121, mapped to `dc9` in `/etc/hosts`
 
 ## What I did
 
@@ -135,6 +143,19 @@ This was the longest chain in the series, and no step needed a public CVE:
 ![generating a root-equivalent passwd entry and appending it via the sudo test binary](images/dc9/23.png)
 ![root shell confirmed, flag file read — the final DC box](images/dc9/24.png)
 
+## MITRE ATT&CK mapping
+
+| Tactic | Technique | How it applies here |
+|---|---|---|
+| Reconnaissance | [T1595.001 Active Scanning: Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/) | netdiscover host sweep and Nmap service scan |
+| Initial Access | [T1190 Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/) | UNION-based SQL injection, then LFI in `manage.php` |
+| Credential Access | [T1110.002 Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002/) | MD5 hash looked up on CrackStation |
+| Credential Access | [T1110.004 Brute Force: Credential Stuffing](https://attack.mitre.org/techniques/T1110/004/) | Username and password pairs from the database tried against SSH with Hydra |
+| Initial Access | [T1078 Valid Accounts](https://attack.mitre.org/techniques/T1078/) | Logins as `admin`, `janitor` and `fredf` |
+| Credential Access | [T1552.001 Unsecured Credentials: Credentials In Files](https://attack.mitre.org/techniques/T1552/001/) | Knock sequence read from `/etc/knockd.conf` |
+| Command and Control | [T1205.001 Traffic Signaling: Port Knocking](https://attack.mitre.org/techniques/T1205/001/) | Knock sequence sent to open SSH; here the knocking was the box's own access control |
+| Privilege Escalation | [T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) | NOPASSWD `sudo` rule for a file-append program |
+
 ## Detection
 
 - **SQL injection on the search field:** a `search` value with an unbalanced quote or keywords such as `UNION`, `SELECT` or `information_schema`. It is sent in a POST body, so this needs a WAF or application logging. Many different payloads from one source in a short time is a signal on its own.
@@ -146,6 +167,18 @@ This was the longest chain in the series, and no step needed a public CVE:
 
 The first Sigma rule in [DC-4](lab-dc4.md#detection) covers this step too, because the command `sudo` starts here also has `/etc/passwd` in its arguments.
 
+## Fix/remediation
+
+- Use parameterised queries for the staff search.
+- Store passwords with a salted, slow hash, never in plain text or MD5.
+- Remove the `file` parameter from `manage.php`, or map a short list of allowed names to files.
+- Protect SSH with keys and firewall rules, not only with port knocking, and don't reuse application passwords for system accounts.
+- Remove the `sudo` rule for the file-append program, or fix both paths inside the program so that the user can't choose them.
+
 ## Tools used
 
 netdiscover, Nmap, Burp Suite, CrackStation, `knock`, Hydra, SSH and OpenSSL (to generate the new password hash).
+
+---
+
+[← DC-8](lab-dc8.md) · [All EH practical exam prep labs](README.md)
