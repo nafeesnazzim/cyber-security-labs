@@ -7,11 +7,13 @@
 | Week | Topic | Status | Entries |
 |---|---|---|---|
 | Week 1 | Security foundations & crypto, consolidated | 🟡 | [📘 Colonial Pipeline case study: identity, dwell time and recovery order](week-01-security-foundations-and-crypto/learn-colonial-pipeline-case-study.md)<br>[📘 Crypto foundations: decoding payloads, hashing and HMAC in CyberChef](week-01-security-foundations-and-crypto/learn-crypto-foundations-hashing.md)<br>[📘 Passwords: storage, cracking and breach checks](week-01-security-foundations-and-crypto/learn-crypto-passwords.md)<br>[📘 Symmetric encryption, randomness and AWS KMS](week-01-security-foundations-and-crypto/learn-crypto-symmetric-kms.md)<br>[📘 Security principles, risk and the assume-breach mindset](week-01-security-foundations-and-crypto/learn-security-principles-risk-assume-breach.md) |
-| Week 2 | Networking essentials & subnetting | ⬜ | — |
-| Week 3 | Packet analysis with Wireshark | ⬜ | — |
+| Week 2 | Networking essentials & subnetting | ⬜ | None yet |
+| Week 3 | Packet analysis with Wireshark | ⬜ | None yet |
 | Week 4 | Linux command line, part 1 | 🟡 | [🧪 Homelab Build: Isolated VirtualBox Lab](week-04-linux-command-line-part-1/lab-homelab-build.md) |
-| Week 5 | Linux command line, part 2: text processing for logs | ⬜ | — |
-| Week 6 | 🔄 Checkpoint: Linux consolidation | ⬜ | — |
+| Week 5 | Linux command line, part 2: text processing for logs | ⬜ | None yet |
+| Week 6 | 🔄 Checkpoint: Linux consolidation | ⬜ | None yet |
+
+✅ complete · 🟡 started · ⬜ not started
 
 📘 learning notes · 🧪 hands-on lab
 
