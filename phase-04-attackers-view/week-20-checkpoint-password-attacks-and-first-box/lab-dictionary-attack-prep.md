@@ -70,35 +70,48 @@ Understand how a web login responds to failed authentication, and how a pre-comp
 
 **Log sources:** web server access logs, application authentication logs, WAF logs.
 
-**Draft Sigma rule** *(untested draft, not yet validated against real logs):*
+**Draft Sigma rule.** The syntax has been checked with `sigma check`, but I haven't tested it against real logs. The first part matches a single login request, and the second part counts them:
 ```yaml
-title: Possible Web Login Brute Force (Many Failed Logins From One Source)
-name: possible_web_login_brute_force
+title: Web Login POST Request
+id: 32ea74a2-ea47-4c66-bb39-4c4f541f9893
+name: web_login_post
 status: experimental
-description: Detects a burst of POST requests to a login endpoint from a single IP, typical of dictionary attacks such as Hydra.
+description: A POST request to a login page. Base rule for the correlation below.
+tags:
+    - attack.credential-access
+    - attack.t1110.001
 logsource:
-  category: webserver
+    category: webserver
 detection:
-  selection:
-    cs-method: 'POST'
-    cs-uri-stem|contains: 'login'
-  condition: selection
-fields: [c-ip, cs-uri-stem, cs-user-agent]
-level: medium
+    selection:
+        cs-method: 'POST'
+        cs-uri-stem|contains: 'login'
+    condition: selection
+falsepositives:
+    - Normal logins
+level: informational
 ---
-title: Web Login Brute Force Threshold
+title: Possible Web Login Brute Force
+id: c1a3f224-df47-4a84-a27a-e86baebf3cee
+status: experimental
+description: Many login requests from one IP address in a short time, typical of dictionary attacks with tools such as Hydra.
+tags:
+    - attack.credential-access
+    - attack.t1110.001
 correlation:
-  type: event_count
-  rules:
-    - possible_web_login_brute_force
-  group-by:
-    - c-ip
-  timespan: 5m
-  condition:
-    gte: 20
-level: high
+    type: event_count
+    rules:
+        - web_login_post
+    group-by:
+        - c-ip
+    timespan: 5m
+    condition:
+        gte: 20
+falsepositives:
+    - Many users behind one shared address, such as an office or a VPN
+level: medium
 ```
-*Tuning notes:* the threshold of 20 in 5 minutes is a starting guess. Pages that return HTTP 200 on failure (like this one) need the application's auth log or the response body to tell failure from success.
+*Tuning notes:* the threshold of 20 in 5 minutes is a starting guess. The rule counts every login request, not only failures, because a web access log often can't tell them apart: many login pages return the same status code either way. The application's own login log is the better source for counting failures.
 
 ## Fix/remediation
 - **Keep generic error messages.** This page already does it right.
