@@ -60,16 +60,14 @@ Fully compromise DC-3 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 8. Basic enumeration as `www-data`: `/etc/passwd` showed one ordinary user, `dc3` (uid 1000), whose home directory held nothing useful. The kernel was `4.4.0-21-generic`, from the Ubuntu 16.04 release, which is a known candidate for local root exploits.
 
-9. Escalated with the public exploit for the eBPF `bpf(BPF_PROG_LOAD)` double-`fdput()` flaw (CVE-2016-4557, EDB-39772). My first download failed with "Permission denied" because `www-data` couldn't write to that directory, so I worked in `/tmp`:
+9. Escalated with the public exploit for the eBPF `bpf(BPF_PROG_LOAD)` double-`fdput()` flaw (CVE-2016-4557, EDB-39772). My first download failed with "Permission denied" because `www-data` couldn't write to that directory, so the exploit has to go in a directory it can write to, such as `/tmp`. The steps are to unpack the archive, compile the exploit and run it:
    ```
    tar -xf exploit.tar
    cd ebpf_mapfd_doubleput_exploit
-   ./compile.sh      # pointer-size cast warnings only, not fatal
+   ./compile.sh
    ./doubleput
-   # woohoo, got pointer reuse
-   # we have root privs now...
-   # uid=0(root) gid=0(root) groups=0(root),33(www-data)
    ```
+   The result is a root shell.
 
 10. Confirmed root by reading `/root/the-flag.txt`, which holds the box's own completion message.
 
@@ -83,6 +81,8 @@ The chain runs from an SQL injection that needs no login to root, and each later
 - The kernel (4.4.0-21) was vulnerable to a public local root exploit.
 
 ## How I found it
+
+> Screenshots 12, 14, 17, 18, 19, 31, 32, 33 and 34 are missing and will be retaken when I rebuild the lab.
 
 ### Recon and SQL injection
 
@@ -132,17 +132,13 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![sqlmap command to list columns and dump data](images/dc3/11.png)
 
-12. Columns of the users table
-
-    ![Columns of the users table](images/dc3/12.png)
+12. Columns of the users table (screenshot to be retaken)
 
 13. The command with the invalid `--password,username` option
 
     ![The command with the invalid --password,username option](images/dc3/13.png)
 
-14. The `admin` row with its password hash
-
-    ![The admin row with its password hash](images/dc3/14.png)
+14. The `admin` row with its password hash (screenshot to be retaken)
 
 15. The hash cracked to `snoopy` by a public lookup service
 
@@ -154,17 +150,11 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![DC-3 home page, logged in as admin: one flag, one entry point and no clues](images/dc3/16.png)
 
-17. Joomla control panel
+17. Joomla control panel (screenshot to be retaken)
 
-    ![Joomla control panel](images/dc3/17.png)
+18. Installed templates: Beez3 and Protostar (screenshot to be retaken)
 
-18. Installed templates: Beez3 and Protostar
-
-    ![Installed templates: Beez3 and Protostar](images/dc3/18.png)
-
-19. File list of the Protostar template
-
-    ![File list of the Protostar template](images/dc3/19.png)
+19. File list of the Protostar template (screenshot to be retaken)
 
 20. New `reverse-shell.php` created in the Beez3 template
 
@@ -212,21 +202,13 @@ The chain runs from an SQL injection that needs no login to root, and each later
 
     ![First exploit download failing with "Permission denied"](images/dc3/31.png)
 
-31. Unpacking the exploit archive
+31. Unpacking the exploit archive (screenshot to be retaken)
 
-    ![Unpacking the exploit archive](images/dc3/30.png)
+32. Compiling the exploit (screenshot to be retaken)
 
-32. Compiling the exploit
+33. Running the exploit and confirming uid 0 (screenshot to be retaken)
 
-    ![Compiling the exploit](images/dc3/32.png)
-
-33. Running the exploit and confirming uid 0
-
-    ![Running the exploit and confirming uid 0](images/dc3/33.png)
-
-34. Root shell and the flag
-
-    ![Root shell and the flag](images/dc3/34.png)
+34. Root shell and the flag (screenshot to be retaken)
 
 ## Mistakes and corrections
 

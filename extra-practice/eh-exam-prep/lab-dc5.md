@@ -80,6 +80,8 @@ Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ## How I found it
 
+> Screenshot 8 is missing and will be retaken when I rebuild the lab.
+
 ### Recon and file inclusion
 
 1. netdiscover ARP scan of the host-only network
@@ -112,9 +114,7 @@ Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ### Log poisoning and a shell
 
-8. The nginx error log shown through the `file` parameter
-
-   ![The nginx error log shown through the file parameter](images/dc5/08.png)
+8. The nginx error log shown through the `file` parameter (screenshot to be retaken)
 
 9. The error log on my target: the PHP code appears as text and doesn't run
 

@@ -12,9 +12,9 @@ I'm working through a self-designed **38-week roadmap** aimed at **cloud securit
 <!-- PROGRESS:START -->
 ![Entries](https://img.shields.io/badge/entries-8-2ea44f) ![Weeks with entries](https://img.shields.io/badge/weeks%20with%20entries-4%20of%2038-dbab09)
 
-**8 entries so far:** 5 sets of notes and 3 hands-on labs.
+**8 entries so far:** 5 sets of notes (3 with hands-on labs in them) and 3 separate hands-on labs.
 
-- **Week 1** (Security foundations & crypto, consolidated): 5 sets of notes
+- **Week 1** (Security foundations & crypto, consolidated): 5 sets of notes, 3 with hands-on labs
 - **Week 4** (Linux command line, part 1): 1 lab
 - **Week 7** (Python, refreshed and security-flavoured): 1 lab
 - **Week 20** (Password attacks + first full box write-up): 1 lab
@@ -73,3 +73,9 @@ The virtual machine labs were done in [my VirtualBox home lab](phase-01-foundati
 
 ## Ethics
 Everything here was done on my own virtual machines, on platforms built for practice, or on saved packet captures. Don't scan or test systems without permission.
+
+## Licence
+- **Code and detection rules:** [MIT](LICENSE)
+- **Write-ups and my own screenshots:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can reuse them if you credit me.
+
+Software, websites and trademarks shown in the screenshots belong to their owners.
