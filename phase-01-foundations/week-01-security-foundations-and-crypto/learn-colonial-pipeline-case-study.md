@@ -4,7 +4,6 @@ type: notes
 section: "Phase 1, Week 1"
 source: Self-study
 attack: [T1078, T1133, T1567]
-tools: []
 tags: [case-study, ransomware, identity, incident-response, risk]
 ---
 

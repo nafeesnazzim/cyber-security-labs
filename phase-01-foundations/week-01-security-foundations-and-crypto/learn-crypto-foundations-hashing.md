@@ -54,11 +54,11 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 
    My first attempt returned nothing. The hex I had pasted had lost its first character (`2 2e…` instead of `32 2e…`, 79 characters instead of 80), so the first byte decoded wrongly and the crib never matched. Restoring the missing `3` fixed it.
 
-4. Optional cross-check: decoded the same Base64 in Windows PowerShell 5.1 with `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($blob))` and got the same text.
+4. Cross-check: decoded the same Base64 in Windows PowerShell 5.1 with `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($blob))` and got the same text.
 
    ![PowerShell decodes the same blob to Get-Process | Select-Object -First 3](images/crypto-foundations-hashing/4.png)
 
-5. Optional fuzzy hashing: ran SSDEEP on a paragraph of text and on an edited copy, then used Compare SSDEEP hashes. Both hashes start `12:woED…` and the comparison returned `81.25`. I also ran the SHA2 operation at its default size of 512 bits on the same material.
+5. Fuzzy hashing: ran SSDEEP on a paragraph of text and on an edited copy, then used Compare SSDEEP hashes. Both hashes start `12:woED…` and the comparison returned `81.25`. I also ran the SHA2 operation at its default size of 512 bits on the same material.
 
    ![Compare SSDEEP hashes returns 81.25 for the two similar hashes](images/crypto-foundations-hashing/5.png)
 

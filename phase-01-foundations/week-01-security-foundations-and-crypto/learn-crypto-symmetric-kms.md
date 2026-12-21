@@ -94,7 +94,7 @@ I classified six CloudTrail events from one night as normal, suspicious or criti
 | 5 | Critical | Objects copied several times with customer-provided keys (see the correction below) |
 | 6 | Normal | Nightly backup |
 
-All six verdicts were right. The response to event 2 is `CancelKeyDeletion` first, then investigate. Event 3 is data theft, and each `Decrypt` event's encryption context lists exactly which objects were exposed.
+The response to event 2 is `CancelKeyDeletion` first, then investigate. Event 3 is data theft, and each `Decrypt` event's encryption context lists exactly which objects were exposed.
 
 ## What I found
 
