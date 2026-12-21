@@ -80,7 +80,7 @@ Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ## How I found it
 
-> Screenshot 8 is missing and will be retaken when I rebuild the lab.
+> I don't have my own screenshot for number 8, so that step has a caption only.
 
 ### Recon and file inclusion
 
@@ -114,7 +114,7 @@ Fully compromise DC-5 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 ### Log poisoning and a shell
 
-8. The nginx error log shown through the `file` parameter (screenshot to be retaken)
+8. The nginx error log shown through the `file` parameter (no screenshot)
 
 9. The error log on my target: the PHP code appears as text and doesn't run
 

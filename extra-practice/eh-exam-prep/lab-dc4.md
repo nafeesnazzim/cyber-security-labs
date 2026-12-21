@@ -68,7 +68,7 @@ Several separate, avoidable weaknesses stacked on top of each other:
 
 ## How I found it
 
-> Screenshots 5, 6, 9, 10, 11 and 12 are missing and will be retaken when I rebuild the lab.
+> I don't have my own screenshots for numbers 5, 6, 9, 10, 11 and 12, so those steps have a caption only.
 
 ### Recon and the admin login
 
@@ -88,9 +88,9 @@ Several separate, avoidable weaknesses stacked on top of each other:
 
    ![The "Admin Information Systems Login" page](images/dc4/04.png)
 
-5. Burp Intruder results: `happy` stands out (screenshot to be retaken)
+5. Burp Intruder results: `happy` stands out (no screenshot)
 
-6. The Intruder response for `happy`: "You are currently logged in" (screenshot to be retaken)
+6. The Intruder response for `happy`: "You are currently logged in" (no screenshot)
 
 7. System Tools page after logging in as `admin`
 
@@ -102,15 +102,15 @@ Several separate, avoidable weaknesses stacked on top of each other:
 
    ![The three fixed "Run Command" choices, with the ls -l output](images/dc4/08.png)
 
-9. Burp Repeater: `radio` changed to `cat /etc/passwd` (screenshot to be retaken)
+9. Burp Repeater: `radio` changed to `cat /etc/passwd` (no screenshot)
 
-10. Burp Repeater: Python reverse shell in the `radio` parameter (screenshot to be retaken)
+10. Burp Repeater: Python reverse shell in the `radio` parameter (no screenshot)
 
-11. Shell as `www-data` (screenshot to be retaken)
+11. Shell as `www-data` (no screenshot)
 
 ### From one account to the next, then root
 
-12. Hydra finding a valid SSH password for `jim` (screenshot to be retaken)
+12. Hydra finding a valid SSH password for `jim` (no screenshot)
 
 13. SSH session as `jim`
 
