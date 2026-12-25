@@ -17,7 +17,7 @@ Name an attack from its *shape*: volume, who, what, size and how regular. I wrot
 ## Environment
 
 - Analysis only: I opened a saved capture in Wireshark and sent nothing to a live system.
-- Capture: 323,154 packets from one host on a university network, dated 2011-08-10 (host 147.32.84.165, capture taken at `hapky.fel.cvut.cz`)
+- Capture: 323,154 packets from one host on a university network, dated 2011-08-10 (host 147.32.84.165, which Wireshark shows by name as `hapky.fel.cvut.cz`)
 
 ## What I did
 

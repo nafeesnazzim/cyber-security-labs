@@ -47,7 +47,7 @@ I took a clean snapshot of each VM before an exercise and rolled back to it afte
 
 ## Mistakes and corrections
 
-- **Kali had a NAT adapter during some labs.** The screenshots in [DC-1](../../extra-practice/eh-exam-prep/lab-dc1.md) and [DC-2](../../extra-practice/eh-exam-prep/lab-dc2.md) show a second address on Kali, 10.0.2.15, which is VirtualBox's default NAT range. That broke rule 3, because the attacker machine could reach the internet while I was testing. The safer order is to download what's needed first, remove the NAT adapter, and only then start the exercise.
+- **Kali had a NAT adapter during some labs.** The screenshots in [DC-1](../../extra-practice/eh-exam-prep/lab-dc1.md) and [DC-2](../../extra-practice/eh-exam-prep/lab-dc2.md) show a second address on Kali, 10.0.2.15, which is VirtualBox's default NAT range. In [DC-6](../../extra-practice/eh-exam-prep/lab-dc6.md) WPScan updated its database online, and in [DC-7](../../extra-practice/eh-exam-prep/lab-dc7.md) I downloaded a module from drupal.org on Kali, so it was online then too. That broke rule 3, because the attacker machine could reach the internet while I was testing. The safer order is to download what's needed first, remove the NAT adapter, and only then start the exercise.
 
 ## Tools used
 
