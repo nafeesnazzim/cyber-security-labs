@@ -3,7 +3,7 @@ title: "Homelab Build: Isolated VirtualBox Lab"
 type: lab
 section: "Phase 1, Week 4"
 source: Home lab
-tools: [VirtualBox, Kali Linux, Windows, Wireshark, Nmap, OpenVAS, Metasploit]
+tools: [VirtualBox, Kali Linux, Windows, Wireshark, Nmap, Metasploit]
 tags: [homelab, virtualbox, network-isolation, lab-safety]
 ---
 
@@ -13,7 +13,7 @@ tags: [homelab, virtualbox, network-isolation, lab-safety]
 
 ## Objective
 
-Build a VirtualBox environment for practising packet analysis, vulnerability scanning, exploitation and systems administration without touching my home network.
+Build a VirtualBox environment for practising packet analysis, network scanning, exploitation and systems administration without touching my home network.
 
 ## Environment
 
@@ -37,7 +37,6 @@ I took a clean snapshot of each VM before an exercise and rolled back to it afte
 ### Tools installed
 - Wireshark: packet capture and analysis
 - Nmap: host discovery and port scanning
-- OpenVAS: vulnerability scanning
 - Metasploit: exploitation practice against my own targets
 
 ### Safety rules
@@ -52,4 +51,4 @@ I took a clean snapshot of each VM before an exercise and rolled back to it afte
 
 ## Tools used
 
-VirtualBox, Kali Linux, Windows, Wireshark, Nmap, OpenVAS and Metasploit.
+VirtualBox, Kali Linux, Windows, Wireshark, Nmap and Metasploit.
