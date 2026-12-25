@@ -191,7 +191,7 @@ I recorded the eighth as a vulnerability instead of assigning a property.
 | 2 | CVE-2017-5638 | Jakarta Multipart parser in Apache Struts 2: 2.3.x before 2.3.32 and 2.5.x before 2.5.10.1 | 9.8 | Critical | 99% | Yes |
 | 3 | CVE-2017-0144 (EternalBlue) | SMBv1 on Windows Vista SP2, 7 SP1, 8.1, RT 8.1 and 10 (up to 1607), and on Windows Server 2008 SP2, 2008 R2 SP1, 2012, 2012 R2 and 2016 | 8.8 | High | 99% | Yes |
 
-CVSS scores are from NVD. The EPSS values are the ones I saw at the time, rounded to whole percentages; EPSS is recalculated every day.
+CVSS scores are from NVD. The EPSS values are the ones I saw at the time, rounded to whole percentages; EPSS is recalculated every day. The 94% for Log4Shell matches the older EPSS model. The model FIRST uses now gives all three flaws a score above 99%.
 
 ### Lab E: do the maths
 1. SLE = £120,000 × 0.4 = £48,000. ARO = 0.5. ALE = £24,000.

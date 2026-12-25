@@ -51,7 +51,7 @@ Fully compromise DC-3 (VulnHub) from my own Kali machine on a VirtualBox host-on
 
 6. Logged in to `/administrator` with those credentials. Joomla lets an administrator edit template PHP files in the browser, and anything saved there is written to `templates/<name>/` and served over HTTP. That gives authenticated RCE without any further vulnerability. I copied the pentestmonkey `php-reverse-shell.php` from Kali, set its address and port, and saved it as `reverse-shell.php` through the template editor.
 
-7. Requested the file in the browser at `/templates/protostar/reverse-shell.php`. The first attempt failed with "Connection refused (111)" because of a wrong address in the payload (see Mistakes and corrections). With the address corrected, my listener caught the shell:
+7. Requested the file in the browser at `/templates/protostar/reverse-shell.php`. The first attempt failed with "Connection refused (111)" because of a wrong address in the payload (see Mistakes and corrections). With the address corrected, my listener caught the shell. (The editor screenshots, 20 and 24, show the file in the Beez3 template, but the request went to Protostar's folder, so the file was in both. I don't have a screenshot of the Protostar copy.)
    ```
    nc -nvlp 4444
    connect to [192.168.56.102] from (UNKNOWN) [192.168.56.115] 35072

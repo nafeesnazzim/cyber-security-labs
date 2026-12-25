@@ -58,7 +58,7 @@ Flame was espionage malware that spread inside networks by posing as Windows Upd
 
    ![PowerShell decodes the same blob to Get-Process | Select-Object -First 3](images/crypto-foundations-hashing/4.png)
 
-5. Fuzzy hashing: ran SSDEEP on a paragraph of text and on an edited copy, then used Compare SSDEEP hashes. Both hashes start `12:woED…` and the comparison returned `81.25`. I also ran the SHA2 operation at its default size of 512 bits on the same material.
+5. Fuzzy hashing: ran SSDEEP on a paragraph of text and on an edited copy, then used Compare SSDEEP hashes. Both hashes start `12:woED…` and the comparison returned `81.25`. I also tried the SHA2 operation at its default size of 512 bits. Its input was two 128-character digests (the length of SHA-512), not the paragraphs, so the output is a hash of hashes.
 
    ![Compare SSDEEP hashes returns 81.25 for the two similar hashes](images/crypto-foundations-hashing/5.png)
 
